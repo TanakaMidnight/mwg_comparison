@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      document.querySelector('meta[name="color-scheme"]').content =
+        localStorage.getItem('color-scheme') ?? 'light dark';
+    } catch {}
+  </script>
+
+  <title>技術スタック・システム能力 | TANAKA ポートフォリオ</title>
+  <meta name="description" content="Rust, Go, Linux eBPF, Kubernetes から最新CSS/Web標準まで、Tanakaの技術スタックとscroll-stateスナップカルーセル。">
+
+  <link rel="stylesheet" href="css/layers.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/animations.css">
+
+  <link rel="expect" href="#hero" blocking="render">
+  <script async blocking="render" src="js/transition-setup.js"></script>
+
+  <script type="module" src="js/core.js"></script>
+  <script type="module" src="js/components.js"></script>
+  <script type="module" src="js/scroll-fallback.js"></script>
+
+  <script type="speculationrules">
+    {
+      "prefetch": [{ "tag": "tanaka-prefetch", "where": { "href_matches": "/*" }, "eagerness": "eager" }],
+      "prerender": [{
+        "tag": "tanaka-prerender",
+        "where": { "and": [{ "href_matches": "/*" }, { "not": { "selector_matches": ".do-not-prerender" } }] },
+        "eagerness": "moderate"
+      }]
+    }
+  </script>
+</head>
+<body>
+  <div id="scroll-progress" aria-hidden="true"></div>
+  <a class="skip-link visually-hidden" href="#main-heading">メインコンテンツへ移動</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="index.html">
+        <svg class="logo-mark" aria-hidden="true" viewBox="0 0 40 40" fill="none">
+          <rect x="3" y="3" width="34" height="34" rx="10" stroke="currentColor" stroke-width="2.2" />
+          <path d="M11 13h18M20 13v16" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" />
+          <circle cx="20" cy="24" r="7" stroke="var(--seto-cyan)" stroke-width="1.8" stroke-dasharray="4 3" />
+          <circle cx="20" cy="8" r="2.2" fill="var(--yuzu-amber)" />
+        </svg>
+        <span>TANAKA</span>
+        <span class="logo-origin">SHIKOKU</span>
+      </a>
+
+      <nav class="site-nav" aria-label="プライマリ">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">
+          <span>メニュー</span>
+        </button>
+
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a class="nav-link" href="index.html">ホーム</a></li>
+          <li><a class="nav-link" href="about.html">プロフィール</a></li>
+          <li class="nav-dropdown">
+            <button class="dropdown-trigger" type="button" aria-expanded="false" aria-controls="menu-projects" popovertarget="menu-projects">実績・設計</button>
+            <ul id="menu-projects" class="dropdown-list">
+              <li><a class="nav-link" href="projects.html">プロジェクト一覧</a></li>
+              <li><a class="nav-link" href="project-setouchi.html">Case 01: Setouchi Mesh</a></li>
+              <li><a class="nav-link" href="project-uzushio.html">Case 02: Uzushio Stream</a></li>
+            </ul>
+          </li>
+          <li><a class="nav-link" href="skills.html" aria-current="page">技術スタック</a></li>
+          <li class="nav-dropdown">
+            <button class="dropdown-trigger" type="button" aria-expanded="false" aria-controls="menu-explore" popovertarget="menu-explore">四国・実験室</button>
+            <ul id="menu-explore" class="dropdown-list">
+              <li><a class="nav-link" href="lab.html">Web先端ラボ (Lab)</a></li>
+              <li><a class="nav-link" href="shikoku.html">四国スピリット＆お遍路</a></li>
+              <li><a class="nav-link" href="articles.html">技術記事・登壇ログ</a></li>
+            </ul>
+          </li>
+          <li><a class="nav-link" href="contact.html">お問い合わせ</a></li>
+        </ul>
+
+        <div class="header-actions">
+          <button type="button" class="icon-btn" style="--icon-start: var(--icon-command);" commandfor="command-palette-dialog" command="show-modal">
+            ⌘K <span class="palette-label">パレット</span><span class="visually-hidden">・テーマ設定を開く</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section id="hero" class="hero-shell section">
+      <div class="container" style="display:grid;gap:var(--space-4);">
+        <span class="eyebrow">06番札所 // SKILLS &amp; SCROLL-STATE SNAP</span>
+        <h1 id="main-heading" tabindex="-1">フルスタック・システム能力マトリクス</h1>
+        <p class="prose" style="color:var(--ink-muted);font-size:var(--text-lg);">
+          カーネル／ネットワーク層の低レイヤから、分散システム、そしてブラウザのコンポジタを直接操るWeb標準UIまで。
+          下のカルーセルは <code>container-type: scroll-state</code> により中央スナップ中のカードをJS不要で強調します。
+        </p>
+      </div>
+    </section>
+
+    <!-- Scroll-State Snapped カルーセル（非インタラクティブカード + 全カード高コントラスト維持） -->
+    <section class="section">
+      <div class="container" style="display:grid;gap:var(--space-3);">
+        <span class="eyebrow">CAROUSEL SNAP HIGHLIGHTS // @CONTAINER SCROLL-STATE(SNAPPED: X)</span>
+        <h2>5つの専門ドメイン（横スクロールでスナップ強調）</h2>
+
+        <div class="snap-carousel" role="region" aria-label="技術領域ハイライト" tabindex="0">
+          <div class="snap-item">
+            <div class="snap-card" style="display:grid;gap:var(--space-2);">
+              <span class="mono" style="color:var(--seto-cyan);font-weight:700;">01 // SYSTEMS &amp; KERNEL</span>
+              <h3>Rust / C / Linux eBPF</h3>
+              <p style="color:var(--ink-muted);font-size:var(--text-sm);">
+                XDPによるパケット高速転送、ロックフリー構造、ゼロコピー・パーサー、組み込みエッジゲートウェイ。
+              </p>
+            </div>
+          </div>
+          <div class="snap-item">
+            <div class="snap-card" style="display:grid;gap:var(--space-2);">
+              <span class="mono" style="color:var(--seto-cyan);font-weight:700;">02 // DISTRIBUTED</span>
+              <h3>Go / Raft / CRDT / QUIC</h3>
+              <p style="color:var(--ink-muted);font-size:var(--text-sm);">
+                耐分断・高可用性マイクロサービス、gRPC/HTTP3通信基盤、冪等台帳アーキテクチャ。
+              </p>
+            </div>
+          </div>
+          <div class="snap-item">
+            <div class="snap-card" style="display:grid;gap:var(--space-2);">
+              <span class="mono" style="color:var(--seto-cyan);font-weight:700;">03 // CLOUD &amp; SRE</span>
+              <h3>Kubernetes / Terraform / OTel</h3>
+              <p style="color:var(--ink-muted);font-size:var(--text-sm);">
+                マルチクラスタGitOps、OpenTelemetry分散トレース、カオスエンジニアリングとSLO運用。
+              </p>
+            </div>
+          </div>
+          <div class="snap-item">
+            <div class="snap-card" style="display:grid;gap:var(--space-2);">
+              <span class="mono" style="color:var(--seto-cyan);font-weight:700;">04 // MODERN WEB PLATFORM</span>
+              <h3>Vanilla HTML / CSS / JS</h3>
+              <p style="color:var(--ink-muted);font-size:var(--text-sm);">
+                View Transitions, Scroll-Driven Animations, Anchor Positioning, Popover, Web Workers, WCAG AA。
+              </p>
+            </div>
+          </div>
+          <div class="snap-item">
+            <div class="snap-card" style="display:grid;gap:var(--space-2);">
+              <span class="mono" style="color:var(--yuzu-amber);font-weight:700;">05 // SHIKOKU CRAFT</span>
+              <h3>讃岐のコシ × 阿波の緻密さ</h3>
+              <p style="color:var(--ink-muted);font-size:var(--text-sm);">
+                外部依存を最小化し、単一ファイルから本番運用まで見通せるシンプルで強靭なコード品質。
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CSS Conic Gradient メーター（Container Queries + セマンティックテーブル併用） -->
+    <section class="section deferred-section">
+      <div class="container" style="display:grid;gap:var(--space-5);">
+        <div>
+          <span class="eyebrow">VISUAL &amp; ACCESSIBLE TELEMETRY</span>
+          <h2>主要技術習熟度と実務年数</h2>
+        </div>
+
+        <div class="bento-grid">
+          <div class="card card-host">
+            <div class="card-responsive-body">
+              <div style="display:grid;gap:0.35rem;">
+                <h3 class="card-title">Go / 分散システム設計</h3>
+                <p style="color:var(--ink-muted);font-size:var(--text-sm);">本番運用7年。高スループットAPIゲートウェイ及びRaft/CRDT実装。</p>
+              </div>
+              <div class="radial-meter" style="--pct:95%;" aria-label="習熟度 95%">95%</div>
+            </div>
+          </div>
+
+          <div class="card card-host">
+            <div class="card-responsive-body">
+              <div style="display:grid;gap:0.35rem;">
+                <h3 class="card-title">Rust / 低遅延・eBPF</h3>
+                <p style="color:var(--ink-muted);font-size:var(--text-sm);">実務5年。SPSCロックフリー・リングバッファ、SIMD、WebAssembly。</p>
+              </div>
+              <div class="radial-meter" style="--pct:92%;" aria-label="習熟度 92%">92%</div>
+            </div>
+          </div>
+
+          <div class="card card-host">
+            <div class="card-responsive-body">
+              <div style="display:grid;gap:0.35rem;">
+                <h3 class="card-title">Modern Web Platform (Vanilla)</h3>
+                <p style="color:var(--ink-muted);font-size:var(--text-sm);">実務8年。ゼロ依存のWeb標準UI、CWV最適化、WCAG AA設計。</p>
+              </div>
+              <div class="radial-meter" style="--pct:96%;" aria-label="習熟度 96%">96%</div>
+            </div>
+          </div>
+
+          <div class="card card-host">
+            <div class="card-responsive-body">
+              <div style="display:grid;gap:0.35rem;">
+                <h3 class="card-title">Kubernetes / SRE / Cloud</h3>
+                <p style="color:var(--ink-muted);font-size:var(--text-sm);">実務6年。マルチリージョンK8s、Cilium、ClickHouse観測基盤。</p>
+              </div>
+              <div class="radial-meter" style="--pct:90%;" aria-label="習熟度 90%">90%</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CSSグラデーションチャートのアクセシブルなテキストデータテーブル（visual-effects ガイド準拠） -->
+        <div class="table-scroll">
+          <table class="data-table">
+            <caption>技術スタック詳細一覧（スクリーンリーダーおよび数値比較用）</caption>
+            <thead>
+              <tr>
+                <th scope="col">領域</th>
+                <th scope="col">主要言語・プロトコル・ツール</th>
+                <th scope="col">経験年数</th>
+                <th scope="col">習熟度指標</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">バックエンド・分散基盤</th>
+                <td>Go, QUIC, gRPC, Raft, CRDT, NATS JetStream</td>
+                <td class="mono">7年</td>
+                <td class="mono">95%</td>
+              </tr>
+              <tr>
+                <th scope="row">システム・カーネル</th>
+                <td>Rust, C, Linux eBPF (XDP/kprobe), io_uring, SIMD</td>
+                <td class="mono">5年</td>
+                <td class="mono">92%</td>
+              </tr>
+              <tr>
+                <th scope="row">フロントエンド・Web標準</th>
+                <td>HTML5, CSS (@layer, Anchor, Scroll-Driven), Vanilla ES Modules, Web Workers</td>
+                <td class="mono">8年</td>
+                <td class="mono">96%</td>
+              </tr>
+              <tr>
+                <th scope="row">インフラ・観測性</th>
+                <td>Kubernetes, Cilium, Terraform, OpenTelemetry, ClickHouse</td>
+                <td class="mono">6年</td>
+                <td class="mono">90%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-meta" style="margin-block-start:0;padding-block-start:0;border:0;">
+        <span>© 2026 Tanaka // 06番札所 Skills.</span>
+        <div style="display:flex;gap:var(--space-3);flex-wrap:wrap;">
+          <a href="project-uzushio.html">← Case 02 Uzushio Stream</a>
+          <a href="lab.html">次へ：Web先端ラボ →</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

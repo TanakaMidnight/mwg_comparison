@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="dark" data-dialect="std">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact & Certificate | Tanaka Portfolio — 第10番札所</title>
+  <meta name="description" content="Tanakaへの技術相談・お仕事お問い合わせフォーム、および四国十ヶ所お遍路スタンプ結願証明書のCanvas生成＆PNGダウンロード。">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <script src="js/core.js" defer></script>
+  <script src="js/visual-engine.js" defer></script>
+  <script src="js/audio-engine.js" defer></script>
+  <script src="js/pages/contact.js" defer></script>
+</head>
+<body>
+  <tanaka-header></tanaka-header>
+
+  <main class="main-content">
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">⛩️ 第10番・桂浜結願寺 // CONTACT & CERTIFICATE</span>
+          <h1 class="section-title split-text" data-dialect-shikoku="ようここまで巡ってきてくれたねぇ！気軽に声かけてつかあさい">
+            お問い合わせ ＆ お遍路結願証発行
+          </h1>
+          <p class="section-desc">
+            技術相談、アーキテクチャ設計レビュー、開発パートナーのご相談はこちらから。全10ページを巡礼された方は下で「デジタル結願証」をダウンロードできます！
+          </p>
+        </div>
+
+        <div class="grid-2" style="align-items:start;">
+          <!-- お問い合わせフォーム -->
+          <form id="contact-form" class="card reveal-on-scroll" novalidate>
+            <h2 style="margin-bottom:1.1rem;">✉️ メッセージ送信（Constraint Validation API）</h2>
+
+            <div class="form-field">
+              <label for="contact-name">お名前 / 組織名 *</label>
+              <input id="contact-name" name="name" type="text" required minlength="2" placeholder="例: 瀬戸内 太郎 / 株式会社〇〇">
+            </div>
+
+            <div class="form-field">
+              <label for="contact-email">メールアドレス *</label>
+              <input id="contact-email" name="email" type="email" required placeholder="tanaka-friend@example.com">
+            </div>
+
+            <div class="form-field">
+              <label for="contact-topic">ご相談テーマ</label>
+              <select id="contact-topic" name="topic">
+                <option value="architecture">システム設計・技術顧問の相談</option>
+                <option value="frontend">フロントエンド / Web標準 / WebGL開発</option>
+                <option value="backend">Go / Rust / 高負荷バックエンド構築</option>
+                <option value="shikoku">四国コラボ・うどんトーク・雑談</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="contact-message" style="display:flex; justify-content:space-between;">
+                <span>メッセージ本文 *</span>
+                <span id="char-count" class="mono text-muted" style="font-weight:400;">0 / 800 文字</span>
+              </label>
+              <textarea id="contact-message" name="message" rows="4" required minlength="10" maxlength="800" placeholder="プロジェクトの概要や気になる点などをお気軽にお書きください。"></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width:100%;">
+              <span data-dialect-shikoku="気持ちを込めて送信するけん！">入力内容を検証して送信（デモ）</span>
+            </button>
+
+            <div id="contact-submit-result" hidden class="card mt-2" style="border-color:var(--accent-sanuki); background:color-mix(in oklch, var(--accent-sanuki) 10%, var(--bg-base));"></div>
+          </form>
+
+          <!-- ライブJSONペイロードプレビュー -->
+          <div class="card reveal-on-scroll">
+            <div class="flex-wrap" style="justify-content:space-between; margin-bottom:0.85rem;">
+              <h3>🔍 リアルタイム・送信JSONプレビュー</h3>
+              <span class="badge badge-cyan">FormData Sync</span>
+            </div>
+            <p class="text-secondary" style="font-size:0.86rem; margin-bottom:0.9rem;">
+              フォーム入力に応じて送信ペイロードがリアルタイムにシリアライズされます（CSS <code>:user-invalid</code> 検証付き）。
+            </p>
+            <pre id="payload-json-preview" class="code-block" style="min-height:240px;"></pre>
+
+            <div class="card mt-2" style="padding:1rem; background:var(--bg-base);">
+              <strong style="font-size:0.9rem;">📍 Base Coordinates</strong>
+              <p class="text-secondary mt-1" style="font-size:0.84rem;">
+                出身: 四国 (33.8°N, 133.5°E) / リモート・全国対応可能<br>
+                得意領域: Vanilla Web Standards, Distributed Backend, SRE
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 四国十ヶ所お遍路・結願証明書ジェネレータ -->
+        <section id="certificate" class="card conic-glow-border mt-4 reveal-on-scroll">
+          <div class="flex-wrap" style="justify-content:space-between; margin-bottom:1rem;">
+            <div>
+              <h2>📜 四国ポートフォリオ十ヶ所・デジタル結願証明書</h2>
+              <p class="text-secondary mt-1" style="font-size:0.88rem;">
+                Canvas 2D APIでその場で描画する讃岐和紙風の証明書です。10ページすべて参拝すると朱印が「結願」に変化します！
+              </p>
+            </div>
+            <div id="certificate-status-text"></div>
+          </div>
+
+          <div class="flex-wrap mb-2">
+            <div class="form-field" style="margin-bottom:0; flex:1; min-width:220px;">
+              <label for="cert-visitor-name" class="sr-only">証明書に記載するお名前</label>
+              <input id="cert-visitor-name" type="text" placeholder="証明書に記載するお名前（例: 四国 太郎）">
+            </div>
+            <button type="button" onclick="window.TanakaApp.openOhenroModal()" class="btn btn-secondary">巡礼状況を確認する</button>
+            <button type="button" id="cert-download-btn" class="btn btn-amber">📥 証明書をPNGで保存</button>
+          </div>
+
+          <canvas id="certificate-canvas" class="certificate-canvas" aria-label="デジタル結願証明書プレビュー"></canvas>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <tanaka-pager></tanaka-pager>
+  <tanaka-footer></tanaka-footer>
+</body>
+</html>

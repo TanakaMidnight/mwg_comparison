@@ -1,0 +1,544 @@
+/* ==========================================================================
+   layout.css
+   - 1つのセマンティック<nav>でワイド/ナローを自動切替するレスポンシブナビバー
+   - CSS Anchor Positioning + Popover APIによるドロップダウンとモバイルメニュー
+   - スクロール縮小ヘッダー・コンテナ・Bentoグリッド・Subgrid・フッター
+   ========================================================================== */
+
+@layer layout {
+  .container {
+    inline-size: min(100% - 2 * var(--space-4), var(--container-max));
+    margin-inline: auto;
+  }
+
+  .section {
+    padding-block: clamp(2.75rem, 2rem + 3vw, 5.5rem);
+  }
+
+  /* 16:9 等の事前空間確保（CLS防止） */
+  .media-frame {
+    aspect-ratio: 16 / 9;
+    inline-size: 100%;
+    block-size: auto;
+    border-radius: var(--radius-md);
+    overflow: clip;
+  }
+
+  /* ========================================================================
+     サイトヘッダー & ナビゲーション（modern-web-guidance: navbar 準拠）
+     ======================================================================== */
+  .site-header {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 90;
+    min-block-size: var(--header-height);
+    background-color: color-mix(in oklab, var(--bg-canvas) 82%, transparent);
+    backdrop-filter: blur(14px) saturate(1.3);
+    border-block-end: 1px solid var(--border-subtle);
+    display: grid;
+    align-items: center;
+  }
+
+  /* 測定中の一時クラスでトランジションを抑止しリサイズ時のチラつきを防止 */
+  .site-header.is-measuring * {
+    transition: none !important;
+  }
+
+  .header-inner {
+    inline-size: min(100% - 2 * var(--space-4), var(--container-max));
+    margin-inline: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding-block: var(--space-2);
+
+    @media (min-width: 40rem) {
+      gap: var(--space-4);
+    }
+  }
+
+  /* 自然幅計測用に直接子要素の折り返しを防ぐ */
+  .header-inner > * {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .site-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-weight: 800;
+    font-size: var(--text-lg);
+    letter-spacing: -0.03em;
+    color: var(--ink-primary);
+    text-decoration: none;
+    min-block-size: 44px;
+    padding-inline: var(--space-1);
+
+    & .logo-mark {
+      inline-size: 1.85rem;
+      block-size: 1.85rem;
+      flex: none;
+    }
+
+    & .logo-origin {
+      font-family: var(--font-mono);
+      font-size: 0.72em;
+      font-weight: 600;
+      padding: 0.12em 0.5em;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-subtle);
+      color: var(--seto-cyan);
+      background-color: var(--bg-surface);
+
+      @media (max-width: 34rem) {
+        display: none;
+      }
+    }
+  }
+
+  /* 狭幅画面ではパレットボタンをコンパクト化し320px/390pxでの横はみ出しを防ぐ */
+  @media (max-width: 34rem) {
+    .header-actions .palette-label {
+      position: absolute;
+      clip-path: inset(50%);
+      overflow: hidden;
+      width: 1px;
+      height: 1px;
+      white-space: nowrap;
+    }
+
+    .menu-button {
+      padding: 0.45rem 0.7rem;
+    }
+  }
+
+  /* 320px級の極小画面でもクラシック・スクロールバー込みで水平はみ出しゼロを維持する */
+  @media (max-width: 24rem) {
+    .header-inner {
+      inline-size: min(100% - 2 * var(--space-2), var(--container-max));
+      gap: var(--space-1);
+    }
+
+    .site-logo {
+      font-size: var(--text-base);
+      gap: var(--space-1);
+      padding-inline: 0;
+
+      & .logo-mark {
+        inline-size: 1.5rem;
+        block-size: 1.5rem;
+      }
+    }
+
+    .site-nav,
+    .header-actions {
+      gap: var(--space-1);
+    }
+
+    .menu-button {
+      padding: 0.4rem 0.65rem;
+      gap: var(--space-1);
+    }
+
+    .header-actions .icon-btn {
+      padding: 0.4rem 0.6rem;
+    }
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .site-nav {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  /* ナローレイアウト用メニューボタン（既定で表示、is-wide時に非表示） */
+  .menu-button {
+    anchor-name: --menu-button;
+    --icon-start: var(--icon-menu);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-block-size: 44px;
+    min-inline-size: 44px;
+    padding: 0.45rem 0.9rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-subtle);
+    background-color: var(--bg-surface);
+    color: var(--ink-primary);
+    font-weight: 600;
+    font-size: var(--text-sm);
+    cursor: pointer;
+  }
+
+  /* ナローレイアウト時はPopoverとして表示するメインナビリスト */
+  .site-menu {
+    list-style: none;
+    position: fixed;
+    inset: auto;
+    /* Anchor Positioning 非対応環境向けフォールバック値を先に記述 */
+    inset-block-start: calc(var(--header-height) + 0.5rem);
+    inset-block-start: anchor(--menu-button bottom);
+    inset-inline-end: var(--space-3);
+    inline-size: min(calc(100dvw - 1.5rem), 22rem);
+    max-inline-size: calc(100dvw - 1.5rem);
+    block-size: fit-content;
+    max-block-size: calc(100dvh - 6rem);
+    margin: 0;
+    margin-block-start: 0.5rem;
+    padding: var(--space-3);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-subtle);
+    background-color: var(--bg-surface);
+    color: var(--ink-primary);
+    box-shadow: var(--shadow-float);
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+    gap: var(--space-1);
+
+    /* トップレイヤー入退場アニメーション用のベース状態（閉時displayは非設定に保ちUA既定を尊重） */
+    opacity: 0;
+    transform-origin: top right;
+
+    @media (prefers-reduced-motion: no-preference) {
+      translate: 0 -8px;
+      scale: 0.96;
+    }
+
+    &::backdrop {
+      background-color: transparent;
+      transition: background-color 0.18s ease-out, display 0.18s, overlay 0.18s;
+      transition-behavior: allow-discrete;
+    }
+  }
+
+  .site-menu:is(:popover-open, .\:popover-open):where(:not([data-closing])) {
+    display: grid;
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+
+    @starting-style {
+      opacity: 0;
+      @media (prefers-reduced-motion: no-preference) {
+        translate: 0 -8px;
+        scale: 0.96;
+      }
+    }
+
+    &::backdrop {
+      background-color: rgb(7 12 23 / 0.42);
+      @starting-style {
+        background-color: transparent;
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .site-menu {
+      transition:
+        opacity 0.16s ease-out,
+        translate 0.16s ease-out,
+        scale 0.16s ease-out,
+        display 0.16s,
+        overlay 0.16s;
+      transition-behavior: allow-discrete;
+    }
+  }
+
+  .site-menu:not(:is(:popover-open, .\:popover-open)) {
+    display: none;
+  }
+
+  /* ナビ項目リンク & サブメニュートリガー */
+  .site-menu > li,
+  .dropdown-list > li {
+    min-inline-size: 0;
+  }
+
+  .nav-link,
+  .dropdown-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.35rem;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    min-block-size: 44px;
+    padding: 0.45rem 0.78rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ink-primary);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    inline-size: 100%;
+    text-align: start;
+    overflow-wrap: anywhere;
+    transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+
+    &:hover:not(:disabled) {
+      background-color: var(--bg-elevated);
+      color: var(--awa-indigo);
+    }
+  }
+
+  .dropdown-trigger {
+    --icon-end: var(--icon-chevron);
+
+    &::after {
+      transition: rotate 0.2s ease;
+    }
+
+    &[aria-expanded="true"]::after {
+      rotate: 180deg;
+    }
+  }
+
+  /* 現在ページ表示（色だけに頼らず下線ボーダーを併記：WCAG 1.4.1 / 3:1） */
+  .nav-link[aria-current="page"],
+  .dropdown-trigger[data-current-branch="true"] {
+    color: var(--awa-indigo);
+    border-block-end: 3px solid var(--seto-cyan);
+    background-color: color-mix(in oklab, var(--seto-cyan) 10%, transparent);
+    font-weight: 750;
+  }
+
+  @media (forced-colors: active) {
+    .nav-link[aria-current="page"],
+    .dropdown-trigger[data-current-branch="true"] {
+      border-block-end-color: Highlight;
+      outline: 2px solid Highlight;
+    }
+  }
+
+  /* サブメニューリスト（ナロー時インライン展開 / ワイド時アンカーPopover） */
+  .nav-dropdown {
+    position: relative;
+  }
+
+  .dropdown-list {
+    list-style: none;
+    padding-inline-start: var(--space-3);
+    margin-block: var(--space-1);
+    border-inline-start: 2px solid var(--border-subtle);
+    display: grid;
+    gap: 0.15rem;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  /* ナロー時のサブメニュースライド展開（interpolate-size対応時のみ拡張） */
+  @supports (interpolate-size: allow-keywords) {
+    @media (prefers-reduced-motion: no-preference) {
+      .site-header:not(.is-wide) .dropdown-list {
+        display: grid;
+        block-size: auto;
+        clip-path: inset(-6px);
+        transition:
+          block-size 0.26s ease,
+          content-visibility 0.26s,
+          opacity 0.2s ease;
+        transition-behavior: allow-discrete;
+      }
+
+      .site-header:not(.is-wide) .dropdown-list[hidden] {
+        display: grid;
+        block-size: 0;
+        opacity: 0;
+        content-visibility: hidden;
+      }
+    }
+  }
+
+  /* ワイドレイアウト：同一リストをインライン横並びへ切替 */
+  .site-header.is-wide {
+    & .menu-button {
+      display: none;
+    }
+
+    & .site-menu {
+      position: static;
+      display: flex;
+      align-items: center;
+      gap: 0.2rem;
+      inline-size: auto;
+      max-inline-size: none;
+      block-size: auto;
+      max-block-size: none;
+      overflow: visible;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+      opacity: 1;
+      translate: none;
+      scale: 1;
+
+      &::backdrop {
+        display: none;
+      }
+    }
+
+    & .nav-link,
+    & .dropdown-trigger {
+      inline-size: auto;
+      padding-inline: 0.72rem;
+    }
+
+    & .dropdown-list:not(:is(:popover-open, .\:popover-open)) {
+      display: none;
+    }
+
+    & .dropdown-list:is(:popover-open, .\:popover-open) {
+      display: grid;
+      gap: 0.2rem;
+    }
+
+    & .dropdown-list[popover] {
+      position: fixed;
+      position-area: block-end span-inline-end;
+      position-try-fallbacks: flip-block, flip-inline;
+      inset: auto;
+      height: auto;
+      inline-size: max-content;
+      min-inline-size: 15.5rem;
+      margin: 0;
+      margin-block-start: 0.5rem;
+      padding: var(--space-2);
+      border-inline-start: 1px solid var(--border-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      background-color: var(--bg-surface);
+      box-shadow: var(--shadow-float);
+      overflow: visible;
+    }
+
+    /* トリガーとサブメニュー間の隙間でのpointerleave誤発火を防ぐ透明ブリッジ */
+    & .dropdown-list[popover]::before {
+      content: "";
+      position: absolute;
+      inset-inline: 0;
+      inset-block-end: 100%;
+      block-size: 0.6rem;
+    }
+  }
+
+  @supports not (position-area: block-end) {
+    .site-header.is-wide .dropdown-list[popover] {
+      position: fixed;
+      margin: 0;
+      inset: auto;
+    }
+  }
+
+  /* ========================================================================
+     グリッド & Subgrid レイアウト（modern-web-guidance: css-layout 準拠）
+     ======================================================================== */
+  .bento-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    grid-template-columns: --fluid-grid(19rem);
+    gap: var(--space-5);
+  }
+
+  .subgrid-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19.5rem), 1fr));
+    grid-template-rows: auto auto 1fr auto;
+    gap: var(--space-5);
+  }
+
+  .subgrid-card {
+    grid-row: span 4;
+    display: grid;
+    /* 非対応ブラウザ用の同カスケードフォールバック */
+    grid-template-rows: auto auto 1fr auto;
+    grid-template-rows: subgrid;
+    gap: var(--space-3);
+  }
+
+  .two-col-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+    align-items: start;
+
+    @media (min-width: 56rem) {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    }
+  }
+
+  .case-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+
+    @media (min-width: 60rem) {
+      grid-template-columns: 16rem minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+
+  .case-toc {
+    @media (min-width: 60rem) {
+      position: sticky;
+      inset-block-start: calc(var(--header-height) + 1.5rem);
+    }
+  }
+
+  /* 折りたたみ以降コンテンツの描画負荷を遅延（CLS防止のためcontain-intrinsic-size必須） */
+  .deferred-section {
+    content-visibility: auto;
+    contain-intrinsic-size: auto none auto 34rem;
+  }
+
+  /* ========================================================================
+     フッター
+     ======================================================================== */
+  .site-footer {
+    border-block-start: 1px solid var(--border-subtle);
+    background-color: var(--bg-surface);
+    padding-block: var(--space-7) var(--space-6);
+    margin-block-start: var(--space-7);
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: var(--space-6);
+  }
+
+  .footer-links {
+    list-style: none;
+    display: grid;
+    gap: var(--space-2);
+    margin-block-start: var(--space-3);
+  }
+
+  .footer-meta {
+    margin-block-start: var(--space-6);
+    padding-block-start: var(--space-4);
+    border-block-start: 1px solid var(--border-subtle);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-3);
+    font-size: var(--text-xs);
+    color: var(--ink-muted);
+  }
+}

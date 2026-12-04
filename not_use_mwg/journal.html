@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="dark" data-dialect="std">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Engineering Journal | Tanaka Portfolio — 第8番札所</title>
+  <meta name="description" content="Tanakaの技術記事・設計ノート。バニラWeb標準、GLSLシェーダー、Web Worker設計、四国ローカル線と分散システムの考察。">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <script src="js/core.js" defer></script>
+  <script src="js/visual-engine.js" defer></script>
+  <script src="js/audio-engine.js" defer></script>
+  <script src="js/pages/works-journal.js" defer></script>
+</head>
+<body>
+  <tanaka-header></tanaka-header>
+
+  <main class="main-content">
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">⛩️ 第8番・四万十記室 // ENGINEERING JOURNAL</span>
+          <h1 class="section-title split-text" data-dialect-shikoku="四万十川みたいに透き通った技術メモ書き溜めとるけん">
+            エンジニアリング知見ノート＆エッセイ
+          </h1>
+          <p class="section-desc">
+            日々のシステム設計やWeb標準技術の検証、四国での原体験から得た気づきをまとめています。各カードからネイティブ <code>&lt;dialog&gt;</code> リーダーで全文を読めます。
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <article class="card tilt-card reveal-on-scroll">
+            <div class="flex-wrap" style="justify-content:space-between;">
+              <span class="badge badge-cyan">Web Standards</span>
+              <span class="mono text-muted" style="font-size:0.78rem;">2026-11-18 · 4 min read</span>
+            </div>
+            <h2 class="mt-2" style="font-size:1.3rem;">なぜ2026年でも「フレームワークなし・バニラWeb標準」を極めるべきなのか</h2>
+            <p class="text-secondary mt-1" style="font-size:0.9rem;">
+              View Transitions API、Scroll-Driven Animations、Popover API、Custom Elementsの成熟により、ビルドゼロでどこまで豊かなUXが作れるのかを讃岐うどん的視点で解説。
+            </p>
+            <button type="button" class="btn btn-secondary mt-2" data-article-id="vanilla">記事を読む →</button>
+          </article>
+
+          <article class="card tilt-card reveal-on-scroll">
+            <div class="flex-wrap" style="justify-content:space-between;">
+              <span class="badge badge-green">Graphics / GLSL</span>
+              <span class="mono text-muted" style="font-size:0.78rem;">2026-10-29 · 6 min read</span>
+            </div>
+            <h2 class="mt-2" style="font-size:1.3rem;">WebGL2 GLSLで「鳴門の渦潮」をプロシージャルに描く数学と最適化</h2>
+            <p class="text-secondary mt-1" style="font-size:0.9rem;">
+              極座標変換とFBMノイズによる流体表現の実装詳解、およびWebGL2非対応環境向けCanvas2D自動フォールバック設計の勘所。
+            </p>
+            <button type="button" class="btn btn-secondary mt-2" data-article-id="shader">記事を読む →</button>
+          </article>
+
+          <article class="card tilt-card reveal-on-scroll">
+            <div class="flex-wrap" style="justify-content:space-between;">
+              <span class="badge badge-amber">Concurrency</span>
+              <span class="mono text-muted" style="font-size:0.78rem;">2026-09-14 · 5 min read</span>
+            </div>
+            <h2 class="mt-2" style="font-size:1.3rem;">Blob URL Web Workerでfile://環境でも動く非同期並列ベンチマークを作る</h2>
+            <p class="text-secondary mt-1" style="font-size:0.9rem;">
+              ブラウザの同一オリジン制約を回避しつつ安全に並列スレッドを立ち上げ、UI 60fpsを死守する実践テクニック。
+            </p>
+            <button type="button" class="btn btn-secondary mt-2" data-article-id="worker">記事を読む →</button>
+          </article>
+
+          <article class="card tilt-card reveal-on-scroll">
+            <div class="flex-wrap" style="justify-content:space-between;">
+              <span class="badge badge-crimson">Shikoku Essay</span>
+              <span class="mono text-muted" style="font-size:0.78rem;">2026-08-22 · 4 min read</span>
+            </div>
+            <h2 class="mt-2" style="font-size:1.3rem;">四国のローカル線と分散システムのレイテンシ設計に見る共通点</h2>
+            <p class="text-secondary mt-1" style="font-size:0.9rem;">
+              単線区間の列車交換ダイヤから読み解く、バックプレッシャー・キュー設計・デッドロック回避のアーキテクチャ考察。
+            </p>
+            <button type="button" class="btn btn-secondary mt-2" data-article-id="shikoku">記事を読む →</button>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="article-dialog" class="modern-dialog">
+    <div class="dialog-header">
+      <div>
+        <div id="article-dialog-meta" class="mono text-accent" style="font-size:0.76rem;"></div>
+        <strong id="article-dialog-title" style="font-size:1.05rem;">Article</strong>
+      </div>
+      <button type="button" id="article-dialog-close" class="icon-btn">✕ 閉じる</button>
+    </div>
+    <div id="article-dialog-content" class="dialog-body" style="display:grid; gap:1rem;"></div>
+  </dialog>
+
+  <tanaka-pager></tanaka-pager>
+  <tanaka-footer></tanaka-footer>
+</body>
+</html>

@@ -1,0 +1,618 @@
+/* ==========================================================================
+   Tanaka Portfolio — 各ページ専用スタイルシート
+   採用技術: Container Queries (@container), :has() 動的フィルタ,
+             interpolate-size による滑らかアコーディオン,
+             :user-invalid フォーム検証, 3Dパースペクティブ演出
+   ========================================================================== */
+
+@layer components {
+  /* ------------------------------------------------------------------------
+     1. Home (index.html): ヒーロー・Canvas背景・四国インタラクティブマップ
+     ------------------------------------------------------------------------ */
+  .hero-section {
+    position: relative;
+    min-height: clamp(540px, 84dvh, 840px);
+    display: grid;
+    align-items: center;
+    padding-block: 3rem 4rem;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border-subtle);
+
+    /* シェーダー背景の上でもテキストやバッジのコントラストを確保する暗色ベール */
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: linear-gradient(
+        105deg,
+        color-mix(in oklch, var(--bg-base) 82%, transparent) 0%,
+        color-mix(in oklch, var(--bg-base) 54%, transparent) 55%,
+        color-mix(in oklch, var(--bg-base) 28%, transparent) 100%
+      );
+    }
+  }
+
+  .hero-bg-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: auto;
+    opacity: 0.92;
+  }
+
+  .hero-grid {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: 1.25fr 0.95fr;
+    gap: 2.5rem;
+    align-items: center;
+
+    @media (max-width: 920px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .hero-title {
+    font-size: clamp(2.25rem, 5.4vw, 4.15rem);
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    line-height: 1.12;
+    margin-block: 1rem 1.25rem;
+    perspective: 800px;
+  }
+
+  .hero-lead {
+    font-size: clamp(1rem, 1.45vw, 1.18rem);
+    color: var(--text-secondary);
+    max-width: 58ch;
+  }
+
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.9rem;
+    margin-top: 2rem;
+
+    @media (max-width: 540px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .stat-tile {
+    padding: 0.95rem 1.1rem;
+    border-radius: var(--radius-md);
+    background: var(--bg-glass);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border-subtle);
+
+    & .stat-value {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--accent-primary);
+    }
+
+    & .stat-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+  }
+
+  /* 四国インタラクティブマップパネル */
+  .shikoku-map-card {
+    position: relative;
+    padding: 1.4rem;
+    border-radius: var(--radius-lg);
+    background: var(--bg-glass);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--border-strong);
+    box-shadow: 0 24px 60px -20px var(--glow-primary);
+  }
+
+  .shikoku-svg {
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 8px 24px var(--glow-primary));
+  }
+
+  .pref-region {
+    cursor: pointer;
+    stroke: var(--text-primary);
+    stroke-width: 1.6;
+    stroke-opacity: 0.55;
+    transition: fill 0.35s, transform 0.45s var(--ease-udon), filter 0.3s, stroke-width 0.25s;
+    transform-box: fill-box;
+    transform-origin: center;
+
+    &:focus {
+      outline: none;
+    }
+
+    &:focus-visible {
+      outline: none;
+      stroke: var(--accent-iyokan);
+      stroke-width: 3.2;
+      stroke-opacity: 1;
+    }
+
+    &:hover,
+    &.is-active {
+      transform: scale(1.035) translateY(-2px);
+      stroke: #ffffff;
+      stroke-opacity: 1;
+      stroke-width: 2.8;
+      filter: brightness(1.25) drop-shadow(0 0 8px var(--glow-primary));
+    }
+  }
+
+  .pref-kagawa { fill: color-mix(in oklch, var(--accent-sanuki) 52%, var(--bg-elevated)); }
+  .pref-tokushima { fill: color-mix(in oklch, var(--accent-naruto) 52%, var(--bg-elevated)); }
+  .pref-ehime { fill: color-mix(in oklch, var(--accent-iyokan) 52%, var(--bg-elevated)); }
+  .pref-kochi { fill: color-mix(in oklch, var(--accent-tosa) 52%, var(--bg-elevated)); }
+
+  .pref-info-box {
+    margin-top: 1rem;
+    padding: 0.95rem 1.1rem;
+    border-radius: var(--radius-md);
+    background: var(--bg-base);
+    border: 1px solid var(--border-subtle);
+    min-height: 6.2rem;
+  }
+
+  /* ------------------------------------------------------------------------
+     2. About (about.html): タイムライン＆ネイティブ<details>アコーディオン
+     ------------------------------------------------------------------------ */
+  .timeline {
+    position: relative;
+    display: grid;
+    gap: 1.75rem;
+    padding-left: 2.2rem;
+
+    &::before {
+      content: "";
+      position: absolute;
+      left: 0.65rem;
+      top: 0.4rem;
+      bottom: 0.4rem;
+      width: 2px;
+      background: linear-gradient(to bottom, var(--accent-naruto), var(--accent-sanuki), var(--accent-iyokan), var(--accent-tosa));
+    }
+  }
+
+  .timeline-item {
+    position: relative;
+
+    &::before {
+      content: "";
+      position: absolute;
+      left: -1.96rem;
+      top: 1.25rem;
+      width: 0.85rem;
+      height: 0.85rem;
+      border-radius: 50%;
+      background: var(--bg-base);
+      border: 3px solid var(--accent-primary);
+      box-shadow: 0 0 12px var(--accent-primary);
+    }
+  }
+
+  /* 最新CSS interpolate-size を使った滑らかな<details>アコーディオン */
+  .modern-accordion {
+    display: grid;
+    gap: 0.85rem;
+    interpolate-size: allow-keywords;
+
+    & details {
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-glass);
+      overflow: hidden;
+      transition: border-color 0.25s;
+
+      &[open] {
+        border-color: var(--accent-primary);
+      }
+
+      &::details-content {
+        block-size: 0;
+        opacity: 0;
+        transition:
+          block-size 0.4s var(--ease-expo),
+          opacity 0.3s,
+          content-visibility 0.4s allow-discrete;
+      }
+
+      &[open]::details-content {
+        block-size: auto;
+        opacity: 1;
+      }
+    }
+
+    & summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.05rem 1.25rem;
+      font-weight: 700;
+      cursor: pointer;
+      list-style: none;
+
+      &::-webkit-details-marker { display: none; }
+
+      &::after {
+        content: "+";
+        font-family: var(--font-mono);
+        font-size: 1.2rem;
+        color: var(--accent-primary);
+        transition: transform 0.35s var(--ease-udon);
+      }
+    }
+
+    & details[open] summary::after {
+      transform: rotate(45deg);
+    }
+
+    & .accordion-body {
+      padding: 0 1.25rem 1.2rem;
+      color: var(--text-secondary);
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     3. Skills (skills.html): レーダーCanvas & スキルバー
+     ------------------------------------------------------------------------ */
+  .skills-layout {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 1.75rem;
+    align-items: start;
+
+    @media (max-width: 900px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .skill-meter-track {
+    width: 100%;
+    height: 8px;
+    border-radius: var(--radius-pill);
+    background: color-mix(in oklch, var(--text-primary) 10%, transparent);
+    overflow: hidden;
+    margin-top: 0.45rem;
+  }
+
+  .skill-meter-fill {
+    height: 100%;
+    width: var(--skill-level, 80%);
+    border-radius: var(--radius-pill);
+    background: linear-gradient(90deg, var(--accent-naruto), var(--accent-sanuki));
+    transform-origin: left center;
+    transition: width 1s var(--ease-udon);
+  }
+
+  /* ------------------------------------------------------------------------
+     4. Projects (projects.html): Pure CSS :has() フィルタ & Container Queries
+     ------------------------------------------------------------------------ */
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .filter-chip {
+    position: relative;
+
+    & input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    & span {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.48rem 1rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.28s var(--ease-udon);
+    }
+
+    & input:checked + span {
+      border-color: var(--accent-primary);
+      background: color-mix(in oklch, var(--accent-primary) 18%, transparent);
+      color: var(--accent-primary);
+      transform: translateY(-2px);
+    }
+  }
+
+  /* Pure CSS :has() セレクタによるカテゴリフィルタリング */
+  .projects-scope:has(input[value="frontend"]:checked) .project-item:not([data-category~="frontend"]),
+  .projects-scope:has(input[value="backend"]:checked) .project-item:not([data-category~="backend"]),
+  .projects-scope:has(input[value="infra"]:checked) .project-item:not([data-category~="infra"]),
+  .projects-scope:has(input[value="shikoku"]:checked) .project-item:not([data-category~="shikoku"]) {
+    display: none;
+  }
+
+  .project-item {
+    container-type: inline-size;
+  }
+
+  .project-card-inner {
+    display: grid;
+    gap: 1rem;
+  }
+
+  /* コンテナ幅が広いカードは横並びに自動変化 */
+  @container (min-width: 520px) {
+    .project-card-inner {
+      grid-template-columns: 160px 1fr;
+      align-items: center;
+    }
+  }
+
+  .project-thumb {
+    aspect-ratio: 16 / 10;
+    border-radius: var(--radius-md);
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--border-subtle);
+    overflow: hidden;
+    background: linear-gradient(135deg, color-mix(in oklch, var(--accent-naruto) 20%, var(--bg-base)), color-mix(in oklch, var(--accent-awa) 28%, var(--bg-base)));
+  }
+
+  /* ------------------------------------------------------------------------
+     5. Case Study (case-study.html): インタラクティブSVGデータフロー
+     ------------------------------------------------------------------------ */
+  .arch-diagram-wrap {
+    padding: 1.5rem;
+    border-radius: var(--radius-lg);
+    background: var(--bg-code);
+    border: 1px solid var(--border-strong);
+    overflow-x: auto;
+  }
+
+  .arch-node {
+    cursor: pointer;
+    transition: transform 0.3s var(--ease-udon), filter 0.25s;
+    transform-box: fill-box;
+    transform-origin: center;
+
+    &:hover,
+    &.is-selected {
+      transform: scale(1.05);
+      filter: drop-shadow(0 0 12px var(--accent-naruto));
+    }
+  }
+
+  @keyframes packet-dash {
+    to { stroke-dashoffset: -40; }
+  }
+
+  .data-flow-line {
+    stroke-dasharray: 8 12;
+    animation: packet-dash 1.2s linear infinite;
+  }
+
+  .code-compare {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+    gap: 1.25rem;
+  }
+
+  .code-block {
+    margin: 0;
+    padding: 1.15rem;
+    border-radius: var(--radius-md);
+    background: var(--bg-code);
+    color: oklch(0.92 0.02 220);
+    border: 1px solid var(--border-subtle);
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    line-height: 1.65;
+    overflow-x: auto;
+  }
+
+  /* ------------------------------------------------------------------------
+     6. Tech Lab (lab.html) & 7. Playground (playground.html)
+     ------------------------------------------------------------------------ */
+  .lab-canvas-stage {
+    width: 100%;
+    height: clamp(280px, 42vh, 420px);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-strong);
+    background: oklch(0.09 0.025 250);
+    display: block;
+    touch-action: none;
+  }
+
+  .control-panel {
+    display: grid;
+    gap: 1rem;
+    padding: 1.25rem;
+    border-radius: var(--radius-md);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .range-row {
+    display: grid;
+    gap: 0.35rem;
+
+    & label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    & input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent-primary);
+    }
+  }
+
+  /* お琴シンセサイザー弦UI */
+  .koto-board {
+    display: grid;
+    gap: 0.55rem;
+    padding: 1.1rem;
+    border-radius: var(--radius-md);
+    background: linear-gradient(135deg, oklch(0.24 0.06 55), oklch(0.17 0.04 45));
+    border: 1px solid color-mix(in oklch, var(--accent-iyokan) 45%, transparent);
+  }
+
+  .koto-string {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.65rem 1rem;
+    border-radius: var(--radius-sm);
+    background: oklch(0.12 0.02 45 / 0.55);
+    color: oklch(0.95 0.02 80);
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    cursor: pointer;
+    overflow: hidden;
+    transition: transform 0.2s var(--ease-udon), background-color 0.2s;
+
+    &::after {
+      content: "";
+      position: absolute;
+      left: 4.5rem;
+      right: 4.5rem;
+      top: 50%;
+      height: 2px;
+      background: linear-gradient(90deg, oklch(0.88 0.14 80), oklch(0.98 0.05 90), oklch(0.88 0.14 80));
+      transform: translateY(-50%);
+    }
+
+    &.is-plucked {
+      background: oklch(0.32 0.10 55 / 0.8);
+      transform: scaleY(1.06);
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     9. Interactive CLI Terminal (terminal.html)
+     ------------------------------------------------------------------------ */
+  .terminal-window {
+    border-radius: var(--radius-lg);
+    background: oklch(0.10 0.022 250);
+    color: oklch(0.92 0.02 200);
+    border: 1px solid var(--border-strong);
+    box-shadow: 0 28px 70px -20px oklch(0 0 0 / 0.75);
+    overflow: hidden;
+  }
+
+  .terminal-titlebar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1.15rem;
+    background: oklch(0.15 0.026 250);
+    border-bottom: 1px solid oklch(1 0 0 / 0.08);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+  }
+
+  .window-dots {
+    display: flex;
+    gap: 0.45rem;
+
+    & span {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+    }
+  }
+
+  .terminal-output {
+    height: clamp(320px, 50dvh, 520px);
+    padding: 1.2rem;
+    overflow-y: auto;
+    font-family: var(--font-mono);
+    font-size: 0.86rem;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .terminal-prompt-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.85rem 1.2rem;
+    border-top: 1px solid oklch(1 0 0 / 0.08);
+    background: oklch(0.12 0.024 250);
+    font-family: var(--font-mono);
+
+    & input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: oklch(0.96 0.02 195);
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     10. Contact & Ohenro Certificate (contact.html)
+     ------------------------------------------------------------------------ */
+  .form-field {
+    display: grid;
+    gap: 0.42rem;
+    margin-bottom: 1.15rem;
+
+    & label {
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    & input,
+    & select,
+    & textarea {
+      width: 100%;
+      padding: 0.78rem 1rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-base);
+      transition: border-color 0.25s, box-shadow 0.25s;
+
+      &:focus {
+        outline: none;
+        border-color: var(--accent-primary);
+        box-shadow: 0 0 0 3px var(--glow-primary);
+      }
+
+      /* 最新CSS :user-invalid による操作後のリアルタイム検証表示 */
+      &:user-invalid {
+        border-color: var(--accent-tosa);
+      }
+
+      &:user-valid {
+        border-color: var(--accent-sanuki);
+      }
+    }
+  }
+
+  .certificate-canvas {
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-md);
+    border: 2px solid var(--accent-iyokan);
+    background: oklch(0.97 0.02 85);
+  }
+}

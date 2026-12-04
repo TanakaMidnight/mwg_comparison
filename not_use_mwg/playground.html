@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="dark" data-dialect="std">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shikoku Playground | Tanaka Portfolio — 第7番札所</title>
+  <meta name="description" content="お遍路A*最短経路探索ビジュアライザ、讃岐うどんVerlet物理シミュレーション、Web Audio APIお琴シンセサイザーを体験できる遊び場。">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <script src="js/core.js" defer></script>
+  <script src="js/visual-engine.js" defer></script>
+  <script src="js/audio-engine.js" defer></script>
+  <script src="js/pages/playground.js" defer></script>
+</head>
+<body>
+  <tanaka-header></tanaka-header>
+
+  <main class="main-content">
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">⛩️ 第7番・石鎚山修験 // SHIKOKU INTERACTIVE PLAYGROUND</span>
+          <h1 class="section-title split-text" data-dialect-shikoku="アルゴリズムも物理も音も、全部四国ネタで遊べるんよ！">
+            四国×アルゴリズム・物理・音響プレイグラウンド
+          </h1>
+          <p class="section-desc">
+            エンジニアリングの面白さを「見て・引っ張って・奏でて」体感できるインタラクティブな遊び場です。
+          </p>
+        </div>
+
+        <!-- 1. お遍路 A* / Dijkstra 最短経路探索ビジュアライザ -->
+        <article class="card reveal-on-scroll">
+          <div class="flex-wrap" style="justify-content:space-between; margin-bottom:0.85rem;">
+            <div>
+              <h2>🗺️ 1. お遍路・四国山地ルート探索 (A* vs Dijkstra)</h2>
+              <p class="text-secondary" style="font-size:0.86rem;">
+                グリッドをドラッグすると山脈（灰色の壁）を自由に描けます。アルゴリズムが最短ルートを見つける過程を比較しましょう。
+              </p>
+            </div>
+            <div class="flex-wrap">
+              <button type="button" id="run-astar-btn" class="btn btn-primary" style="padding:0.5rem 1rem; font-size:0.84rem;">⚡ A* (ヒューリスティック) 実行</button>
+              <button type="button" id="run-dijkstra-btn" class="btn btn-secondary" style="padding:0.5rem 1rem; font-size:0.84rem;">🌊 Dijkstra法 実行</button>
+              <button type="button" id="reset-walls-btn" class="icon-btn">山脈リセット</button>
+            </div>
+          </div>
+
+          <canvas id="pathfinder-canvas" class="lab-canvas-stage" style="height:310px;" aria-label="最短経路探索ビジュアライザ"></canvas>
+          <p id="pathfinder-status" class="mono text-accent mt-1" style="font-size:0.82rem;">
+            準備完了: キャンバス上をクリック/ドラッグして壁を編集し、探索ボタンをクリックしてください。
+          </p>
+        </article>
+
+        <!-- 2. 讃岐うどん Verlet物理 & 3. お琴Web Audioシンセ -->
+        <div class="grid-2 mt-3">
+          <article class="card reveal-on-scroll">
+            <h2>🍜 2. 讃岐うどん Verlet物理シミュレーション</h2>
+            <p class="text-secondary mt-1" style="font-size:0.86rem;">
+              麺の中央付近をマウスや指でつまんで引っ張り、離してみてください。Verlet積分と反復制約ソルバで「讃岐うどんのコシ」を再現しています。
+            </p>
+            <canvas id="udon-physics-canvas" class="lab-canvas-stage mt-2" style="height:260px;" aria-label="讃岐うどん物理演算キャンバス"></canvas>
+            <div class="flex-wrap mt-2" style="justify-content:space-between;">
+              <div style="flex:1; min-width:160px;">
+                <label for="udon-koshi-range" class="mono" style="font-size:0.8rem; display:flex; justify-content:space-between;">
+                  <span>反復制約回数（麺のコシ）</span>
+                  <span id="udon-koshi-val">コシLv.10</span>
+                </label>
+                <input id="udon-koshi-range" type="range" min="1" max="24" value="10" style="width:100%; accent-color:var(--accent-sanuki);">
+              </div>
+              <button type="button" id="udon-bounce-btn" class="btn btn-amber" style="padding:0.5rem 1rem; font-size:0.82rem;">麺を弾ませる！</button>
+            </div>
+          </article>
+
+          <article class="card reveal-on-scroll">
+            <div class="flex-wrap" style="justify-content:space-between;">
+              <h2>🎋 3. Web Audio API 平調子「お琴」シンセ</h2>
+              <button type="button" id="play-awa-beat-btn" class="icon-btn">🥁 和太鼓パルス</button>
+            </div>
+            <p class="text-secondary mt-1" style="font-size:0.86rem;">
+              音声ファイルゼロ。倍音加算合成とローパス減衰フィルタのみで和の弦音をリアルタイム生成します（キーボード <kbd>1</kbd>〜<kbd>7</kbd> でも演奏可）。
+            </p>
+
+            <div class="koto-board mt-2">
+              <button type="button" class="koto-string" data-freq="293.66"><span>一 (D4)</span><span>293.7 Hz</span></button>
+              <button type="button" class="koto-string" data-freq="311.13"><span>二 (Eb4)</span><span>311.1 Hz</span></button>
+              <button type="button" class="koto-string" data-freq="392.00"><span>三 (G4)</span><span>392.0 Hz</span></button>
+              <button type="button" class="koto-string" data-freq="440.00"><span>四 (A4)</span><span>440.0 Hz</span></button>
+              <button type="button" class="koto-string" data-freq="466.16"><span>五 (Bb4)</span><span>466.2 Hz</span></button>
+              <button type="button" class="koto-string" data-freq="587.33"><span>六 (D5)</span><span>587.3 Hz</span></button>
+              <button type="button" class="koto-string" data-freq="622.25"><span>七 (Eb5)</span><span>622.3 Hz</span></button>
+            </div>
+
+            <canvas id="koto-fft-canvas" style="width:100%; height:100px; margin-top:0.85rem; border-radius:var(--radius-sm); background:var(--bg-base);" aria-label="リアルタイムFFT周波数ビジュアライザ"></canvas>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <tanaka-pager></tanaka-pager>
+  <tanaka-footer></tanaka-footer>
+</body>
+</html>

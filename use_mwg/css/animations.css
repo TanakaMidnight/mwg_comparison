@@ -1,0 +1,421 @@
+/* ==========================================================================
+   animations.css
+   - Cross-Document View Transitions (@view-transition) & 方向付き遷移
+   - カード／ホバーカードからのシームレス・モーフ遷移 (.morph)
+   - Scroll-Driven Animations（スクロール進捗バー・縮小ヘッダー・入場演出・パララックス・ストーリーテリング）
+   - すべて prefers-reduced-motion と @supports ガードに準拠
+   ========================================================================== */
+
+/* 1. Cross-Document View Transitions の有効化 */
+@view-transition {
+  navigation: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* 2. 方向付き遷移アニメーション（pagerevealイベントが付与する forward / backward 型に呼応） */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(root) {
+    animation-duration: 0.38s;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes vt-slide-out-left {
+    to {
+      transform: translateX(-8%);
+      opacity: 0;
+    }
+  }
+
+  @keyframes vt-slide-in-right {
+    from {
+      transform: translateX(12%);
+      opacity: 0;
+    }
+  }
+
+  @keyframes vt-slide-out-right {
+    to {
+      transform: translateX(8%);
+      opacity: 0;
+    }
+  }
+
+  @keyframes vt-slide-in-left {
+    from {
+      transform: translateX(-12%);
+      opacity: 0;
+    }
+  }
+
+  html:active-view-transition-type(forward)::view-transition-old(root) {
+    animation: vt-slide-out-left 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  html:active-view-transition-type(forward)::view-transition-new(root) {
+    animation: vt-slide-in-right 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  html:active-view-transition-type(backward)::view-transition-old(root) {
+    animation: vt-slide-out-right 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  html:active-view-transition-type(backward)::view-transition-new(root) {
+    animation: vt-slide-in-left 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* プロジェクトカード／ホバーカード ⇔ 詳細ページのモーフ遷移 */
+  [popover].hovercard:is(:popover-open, .\:popover-open) {
+    view-transition-name: --hovercard-shell;
+    view-transition-class: morph;
+
+    & .hovercard-title {
+      view-transition-name: --case-title;
+      view-transition-class: morph;
+    }
+  }
+
+  ::view-transition-group(.morph) {
+    animation-duration: 0.42s;
+    animation-timing-function: cubic-bezier(0.2, 0.9, 0.2, 1);
+  }
+
+  /* 一覧ページ内の動的ソート（dynamic-sort）用要素識別 */
+  .sortable-project {
+    view-transition-name: match-element;
+  }
+}
+
+@layer animations {
+  /* ========================================================================
+     3. スクロール進捗バー（scroll-progress-indicator）
+     ======================================================================== */
+  #scroll-progress {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline: 0;
+    block-size: 3px;
+    z-index: 110;
+    pointer-events: none;
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+    background: linear-gradient(90deg var(--in-oklab), var(--awa-indigo), var(--seto-cyan), var(--yuzu-amber));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      @keyframes tanaka-grow-progress {
+        from { transform: scaleX(0); }
+        to { transform: scaleX(1); }
+      }
+
+      #scroll-progress {
+        animation: tanaka-grow-progress auto linear;
+        animation-timeline: scroll(block root);
+      }
+    }
+  }
+
+  /* ========================================================================
+     4. スクロール連動縮小ヘッダー（shrinking-header-on-scroll）
+     ======================================================================== */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
+      @keyframes tanaka-shrink-header {
+        to {
+          min-block-size: 3.6rem;
+          box-shadow: var(--shadow-card);
+        }
+      }
+
+      .site-header {
+        animation: tanaka-shrink-header auto linear both;
+        animation-timeline: scroll(block root);
+        animation-range: 0px 140px;
+      }
+    }
+  }
+
+  /* ========================================================================
+     5. スクロール入場エフェクト（scroll-entry-exit-effects）
+     ======================================================================== */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports ((animation-timeline: view()) and (animation-range: entry)) {
+      @keyframes tanaka-reveal-up {
+        from {
+          opacity: 0.15;
+          transform: translateY(28px) scale(0.98);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      .reveal-card {
+        animation: tanaka-reveal-up auto linear both;
+        animation-timeline: view(block);
+        animation-range: entry 0% entry 85%;
+      }
+    }
+  }
+
+  /* ========================================================================
+     6. 瀬戸内多島美パララックス（parallax-scroll-effects + sibling-index()）
+     ======================================================================== */
+  .parallax-stage {
+    position: relative;
+    overflow: clip;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-subtle);
+    min-block-size: 20rem;
+    background: linear-gradient(to bottom var(--in-oklab), var(--bg-elevated), var(--bg-surface));
+    display: grid;
+    place-items: end stretch;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports ((animation-timeline: view()) and (animation-range: entry)) {
+      .parallax-stage {
+        view-timeline: --seto-parallax block;
+      }
+
+      @keyframes tanaka-parallax-layer {
+        from {
+          transform: translateY(var(--layer-offset, 60px));
+        }
+        to {
+          transform: translateY(0px);
+        }
+      }
+
+      .parallax-layer {
+        animation: tanaka-parallax-layer auto linear both;
+        animation-timeline: --seto-parallax;
+        animation-range: entry 10% exit 90%;
+      }
+
+      /* nth-childフォールバック + sibling-index()（対応環境で自動上書き） */
+      .parallax-layer:nth-child(1) { --layer-offset: 24px; }
+      .parallax-layer:nth-child(2) { --layer-offset: 56px; }
+      .parallax-layer:nth-child(3) { --layer-offset: 88px; }
+      .parallax-layer:nth-child(4) { --layer-offset: 120px; }
+
+      @supports (transform: translateY(calc(1px * sibling-index()))) {
+        @keyframes tanaka-parallax-sibling {
+          from {
+            transform: translateY(calc(26px * sibling-index()));
+          }
+          to {
+            transform: translateY(0);
+          }
+        }
+
+        .parallax-layer {
+          animation-name: tanaka-parallax-sibling;
+        }
+      }
+    }
+  }
+
+  /* ========================================================================
+     7. スクロールストーリーテリング（scrollytelling: 4県工程ジャーニー）
+     ======================================================================== */
+  .scrolly-wrapper {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+
+    @media (min-width: 56rem) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+
+  .scrolly-visual {
+    @media (min-width: 56rem) {
+      position: sticky;
+      inset-block-start: calc(var(--header-height) + 2rem);
+    }
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  /* ワイド画面で左カラムがsticky追従するときのみ同一セルに重ねて切替える */
+  @media (min-width: 56rem) {
+    .scrolly-visual.scroll-fallback > .scrolly-pane {
+      grid-area: 1 / 1;
+      opacity: 0;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .scrolly-visual.scroll-fallback > .scrolly-pane.is-active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .scrolly-steps {
+    display: grid;
+    gap: var(--space-8);
+  }
+
+  .scrolly-step {
+    min-block-size: 26rem;
+    padding: var(--space-5);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-subtle);
+    background-color: var(--bg-surface);
+    display: grid;
+    align-content: center;
+    gap: var(--space-2);
+  }
+
+  @media (min-width: 56rem) and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) and (animation-range: 0% 100%) and (timeline-scope: --s1) {
+      .scrolly-wrapper {
+        timeline-scope: --story-1, --story-2, --story-3, --story-4;
+      }
+
+      .scrolly-step:nth-child(1) { view-timeline: --story-1 block; }
+      .scrolly-step:nth-child(2) { view-timeline: --story-2 block; }
+      .scrolly-step:nth-child(3) { view-timeline: --story-3 block; }
+      .scrolly-step:nth-child(4) { view-timeline: --story-4 block; }
+
+      /* いずれのビューポート高でも中央表示時(50%)に単一パネルのみ可視になるよう帯域を絞る */
+      @keyframes tanaka-story-first {
+        0%, 50% {
+          opacity: 1;
+          transform: scale(1) translateY(0);
+          visibility: visible;
+        }
+        56%, 100% {
+          opacity: 0;
+          transform: scale(0.97) translateY(-10px);
+          visibility: hidden;
+        }
+      }
+
+      @keyframes tanaka-story-mid {
+        0%, 42% {
+          opacity: 0;
+          transform: scale(0.97) translateY(10px);
+          visibility: hidden;
+        }
+        47%, 53% {
+          opacity: 1;
+          transform: scale(1) translateY(0);
+          visibility: visible;
+        }
+        58%, 100% {
+          opacity: 0;
+          transform: scale(0.97) translateY(-10px);
+          visibility: hidden;
+        }
+      }
+
+      @keyframes tanaka-story-last {
+        0%, 44% {
+          opacity: 0;
+          transform: scale(0.97) translateY(10px);
+          visibility: hidden;
+        }
+        50%, 100% {
+          opacity: 1;
+          transform: scale(1) translateY(0);
+          visibility: visible;
+        }
+      }
+
+      .scrolly-visual {
+        gap: 0;
+      }
+
+      .scrolly-visual > .scrolly-pane {
+        grid-area: 1 / 1;
+        opacity: 0;
+        visibility: hidden;
+        background-color: var(--bg-surface);
+        animation-duration: auto;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-range: entry 0% exit 100%;
+      }
+
+      .scrolly-visual > .scrolly-pane:nth-child(1) {
+        animation-name: tanaka-story-first;
+        animation-timeline: --story-1;
+        opacity: 1;
+        visibility: visible;
+      }
+      .scrolly-visual > .scrolly-pane:nth-child(2) {
+        animation-name: tanaka-story-mid;
+        animation-timeline: --story-2;
+      }
+      .scrolly-visual > .scrolly-pane:nth-child(3) {
+        animation-name: tanaka-story-mid;
+        animation-timeline: --story-3;
+      }
+      .scrolly-visual > .scrolly-pane:nth-child(4) {
+        animation-name: tanaka-story-last;
+        animation-timeline: --story-4;
+      }
+    }
+  }
+
+  /* ========================================================================
+     8. 四国カルーセルスライド効果（carousel-slide-effects）
+     ======================================================================== */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports ((animation-timeline: view()) and (animation-range: entry)) {
+      @keyframes tanaka-carousel-focus {
+        0% {
+          scale: 0.9;
+          opacity: 0.72;
+        }
+        50% {
+          scale: 1;
+          opacity: 1;
+        }
+        100% {
+          scale: 0.9;
+          opacity: 0.72;
+        }
+      }
+
+      .slide-strip > .slide-card {
+        animation: tanaka-carousel-focus auto linear both;
+        animation-timeline: view(inline);
+      }
+    }
+  }
+
+  /* 9. 装飾的鳴門渦潮リング回転（停止操作可能＆reduced-motion配慮） */
+  @keyframes tanaka-uzushio-spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+
+  .uzushio-ring {
+    transform-origin: center;
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: tanaka-uzushio-spin 28s linear infinite;
+    }
+  }
+
+  .is-motion-paused .uzushio-ring {
+    animation-play-state: paused;
+  }
+}

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="dark" data-dialect="std">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tech Lab | Tanaka Portfolio — 第6番札所</title>
+  <meta name="description" content="WebGL2 GLSL渦潮シェーダー操作ラボ、Blob Web Workerマルチスレッド並列計算ベンチマーク、Web標準API診断マトリクス。">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <script src="js/core.js" defer></script>
+  <script src="js/visual-engine.js" defer></script>
+  <script src="js/audio-engine.js" defer></script>
+  <script src="js/pages/lab.js" defer></script>
+</head>
+<body>
+  <tanaka-header></tanaka-header>
+
+  <main class="main-content">
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">⛩️ 第6番・道後湧泉閣 // TECH LAB</span>
+          <h1 class="section-title split-text" data-dialect-shikoku="ブラウザの限界引き出す実験室、好きなだけ触ってみまい！">
+            先端Web標準技術 実験ラボ
+          </h1>
+          <p class="section-desc">
+            GPUシェーダー、Web Worker並列計算、およびブラウザAPI診断をリアルタイムで実験できます。外部ライブラリは一切使用していません。
+          </p>
+        </div>
+
+        <!-- 実験1: WebGL2 鳴門渦潮シェーダーラボ -->
+        <article class="card reveal-on-scroll">
+          <div class="flex-wrap" style="justify-content:space-between; margin-bottom:1rem;">
+            <div>
+              <h2>🌀 実験1: 鳴門の渦潮 GLSLライブシェーダー</h2>
+              <p class="text-secondary" style="font-size:0.86rem;">マウス移動とスライダーでFBMノイズと渦巻きの数式パラメータをリアルタイム変更できます。</p>
+            </div>
+            <span id="lab-backend-status" class="badge badge-cyan">Checking...</span>
+          </div>
+
+          <div class="grid-2" style="grid-template-columns: 1.5fr 1fr; align-items:stretch;">
+            <canvas id="lab-shader-canvas" class="lab-canvas-stage" aria-label="鳴門渦潮ライブシェーダーキャンバス"></canvas>
+
+            <div class="control-panel">
+              <div class="range-row">
+                <label for="slider-swirl"><span>渦巻きの強さ (Swirl)</span><span id="val-swirl" class="mono">2.6</span></label>
+                <input id="slider-swirl" type="range" min="0.2" max="6.0" step="0.1" value="2.6">
+              </div>
+              <div class="range-row">
+                <label for="slider-speed"><span>潮流スピード (Speed)</span><span id="val-speed" class="mono">1.0x</span></label>
+                <input id="slider-speed" type="range" min="0.0" max="3.0" step="0.1" value="1.0">
+              </div>
+              <div class="range-row">
+                <label for="slider-density"><span>波紋密度 (Frequency)</span><span id="val-density" class="mono">6.0</span></label>
+                <input id="slider-density" type="range" min="2.0" max="12.0" step="0.2" value="6.0">
+              </div>
+              <div class="range-row">
+                <label for="slider-hue"><span>色彩シフト (Hue Shift)</span><span id="val-hue" class="mono">0.0</span></label>
+                <input id="slider-hue" type="range" min="-0.5" max="0.8" step="0.05" value="0.0">
+              </div>
+
+              <div class="flex-wrap mt-1">
+                <button type="button" id="lab-preset-naruto" class="btn btn-primary" style="padding:0.5rem 1rem; font-size:0.82rem;">大潮・鳴門モード</button>
+                <button type="button" id="lab-preset-sunset" class="btn btn-amber" style="padding:0.5rem 1rem; font-size:0.82rem;">瀬戸内夕凪モード</button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 実験2: Blob Web Worker 並列計算ベンチマーク -->
+        <article class="card mt-3 reveal-on-scroll">
+          <div class="flex-wrap" style="justify-content:space-between;">
+            <div>
+              <h2>⚡ 実験2: Blob Web Worker 並列処理 vs メインスレッド</h2>
+              <p class="text-secondary mt-1" style="font-size:0.88rem;">
+                2〜950,000までの素数探索を実行します。右の回転インジケータが「止まる（メインスレッド負荷）」か「60fpsで回り続ける（Worker分散）」かを体感してください。
+              </p>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.75rem; padding:0.7rem 1rem; border-radius:var(--radius-md); background:var(--bg-base); border:1px solid var(--border-subtle);">
+              <div id="ui-smoothness-spinner" style="width:32px; height:32px; border-radius:8px; background:conic-gradient(var(--accent-naruto), var(--accent-iyokan), var(--accent-sanuki));"></div>
+              <span class="mono" style="font-size:0.78rem;">UI 60fps<br>モニタ</span>
+            </div>
+          </div>
+
+          <div class="flex-wrap mt-2">
+            <button type="button" id="bench-main-btn" class="btn btn-secondary">🐢 メインスレッドで実行（UI停止を観測）</button>
+            <button type="button" id="bench-worker-btn" class="btn btn-primary">🚀 Blob Web Worker 並列実行（UI無停止）</button>
+          </div>
+          <div id="worker-bench-result" class="mt-2 mono" style="padding:0.9rem; border-radius:var(--radius-sm); background:var(--bg-base); font-size:0.85rem;">
+            ボタンを押してベンチマークを開始してください。
+          </div>
+        </article>
+
+        <!-- 実験3: Browser Capabilities Live Matrix -->
+        <div class="section-header mt-4 reveal-on-scroll">
+          <span class="section-kicker">// LIVE ENVIRONMENT TELEMETRY</span>
+          <div class="flex-wrap" style="justify-content:space-between;">
+            <h2 class="section-title">実行中ブラウザの最新API対応診断</h2>
+            <span id="capabilities-score" class="badge badge-cyan">Checking...</span>
+          </div>
+        </div>
+        <div id="capabilities-grid" class="grid-3"></div>
+      </div>
+    </section>
+  </main>
+
+  <tanaka-pager></tanaka-pager>
+  <tanaka-footer></tanaka-footer>
+</body>
+</html>

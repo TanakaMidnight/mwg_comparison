@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="dark" data-dialect="std">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Case Study | Tanaka Portfolio — 第5番札所</title>
+  <meta name="description" content="Setouchi TideMeshのアーキテクチャ深掘り解説。インタラクティブSVGデータフロー図とスループット最適化手法を公開。">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <script src="js/core.js" defer></script>
+  <script src="js/visual-engine.js" defer></script>
+  <script src="js/audio-engine.js" defer></script>
+  <script src="js/pages/works-journal.js" defer></script>
+</head>
+<body>
+  <tanaka-header></tanaka-header>
+
+  <main class="main-content">
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">⛩️ 第5番・来島海峡院 // DEEP DIVE CASE STUDY</span>
+          <h1 class="section-title split-text" data-dialect-shikoku="瀬戸内リアルタイム防災基盤の中身、全部見せるけん！">
+            Setouchi TideMesh：毎秒120万件を14msで捌く設計詳解
+          </h1>
+          <p class="section-desc">
+            代表作のシステムアーキテクチャを分解して解説します。下の構成図の各ノードをクリックすると、プロトコルとボトルネック解消の工夫を確認できます。
+          </p>
+        </div>
+
+        <!-- インタラクティブSVG構成図 -->
+        <div class="arch-diagram-wrap reveal-on-scroll">
+          <div class="flex-wrap" style="justify-content:space-between; margin-bottom:1rem;">
+            <span id="cluster-status-badge" class="badge badge-green">● 正常稼働中 (鳴門プライマリ系)</span>
+            <button type="button" id="simulate-failover-btn" class="btn btn-amber" style="padding:0.45rem 1rem; font-size:0.82rem;">⚡ 鳴門系障害模擬 (フェイルオーバー)</button>
+          </div>
+          <svg viewBox="0 0 860 220" style="width:100%; min-width:620px; height:auto;" role="img" aria-label="クリック可能なデータフロー構成図">
+            <!-- データフローアニメーション線 -->
+            <line id="flow-line-1" x1="185" y1="110" x2="255" y2="110" stroke="#22d3ee" stroke-width="3" class="data-flow-line"/>
+            <line id="flow-line-2" x1="415" y1="110" x2="485" y2="110" stroke="#34d399" stroke-width="3" class="data-flow-line"/>
+            <line id="flow-line-3" x1="645" y1="110" x2="715" y2="110" stroke="#fb923c" stroke-width="3" class="data-flow-line"/>
+
+            <!-- Node 1: Edge (位置用gとホバー拡大用gを分離) -->
+            <g transform="translate(20,55)">
+              <g class="arch-node" data-node="edge" tabindex="0" role="button">
+                <rect width="165" height="110" rx="12" fill="#0f172a" stroke="#22d3ee" stroke-width="2"/>
+                <text x="82" y="38" fill="#22d3ee" text-anchor="middle" font-size="12" font-family="monospace">01. EDGE COLLECTOR</text>
+                <text x="82" y="64" fill="#f8fafc" text-anchor="middle" font-size="14" font-weight="700">Rust IoT 320拠点</text>
+                <text x="82" y="88" fill="#94a3b8" text-anchor="middle" font-size="11">MQTT / QUIC</text>
+              </g>
+            </g>
+
+            <!-- Node 2: Ingest -->
+            <g transform="translate(255,55)">
+              <g class="arch-node" data-node="ingest" tabindex="0" role="button">
+                <rect width="160" height="110" rx="12" fill="#0f172a" stroke="#34d399" stroke-width="2"/>
+                <text x="80" y="38" fill="#34d399" text-anchor="middle" font-size="12" font-family="monospace">02. GATEWAY</text>
+                <text x="80" y="64" fill="#f8fafc" text-anchor="middle" font-size="14" font-weight="700">Go Stream Router</text>
+                <text x="80" y="88" fill="#94a3b8" text-anchor="middle" font-size="11">gRPC + Backpressure</text>
+              </g>
+            </g>
+
+            <!-- Node 3: Processor -->
+            <g transform="translate(485,55)">
+              <g class="arch-node" data-node="processor" tabindex="0" role="button">
+                <rect width="160" height="110" rx="12" fill="#0f172a" stroke="#fb923c" stroke-width="2"/>
+                <text x="80" y="38" fill="#fb923c" text-anchor="middle" font-size="12" font-family="monospace">03. PREDICTOR</text>
+                <text x="80" y="64" fill="#f8fafc" text-anchor="middle" font-size="14" font-weight="700">潮位異常検知</text>
+                <text x="80" y="88" fill="#94a3b8" text-anchor="middle" font-size="11">Stateful Window</text>
+              </g>
+            </g>
+
+            <!-- Node 4: Client -->
+            <g transform="translate(715,55)">
+              <g class="arch-node" data-node="client" tabindex="0" role="button">
+                <rect width="130" height="110" rx="12" fill="#0f172a" stroke="#f43f5e" stroke-width="2"/>
+                <text x="65" y="38" fill="#f43f5e" text-anchor="middle" font-size="12" font-family="monospace">04. UI CLIENT</text>
+                <text x="65" y="64" fill="#f8fafc" text-anchor="middle" font-size="14" font-weight="700">WebGL2 Map</text>
+                <text x="65" y="88" fill="#94a3b8" text-anchor="middle" font-size="11">Binary WS / 60fps</text>
+              </g>
+            </g>
+          </svg>
+        </div>
+
+        <div id="arch-detail-panel" class="card mt-2" aria-live="polite"></div>
+
+        <!-- スループット改善ベンチマーク -->
+        <div class="card mt-3 reveal-on-scroll">
+          <div class="flex-wrap" style="justify-content:space-between; margin-bottom:1rem;">
+            <h3>📊 ペイロード最適化とWeb Workerオフロードによる性能改善</h3>
+            <span class="badge badge-green">6.6x スループット向上</span>
+          </div>
+          <canvas id="throughput-chart-canvas" style="width:100%; height:240px;" aria-label="スループットベンチマーク比較グラフ"></canvas>
+        </div>
+
+        <!-- Before / After 実装パターン比較 -->
+        <div class="section-header mt-4 reveal-on-scroll">
+          <span class="section-kicker">// CODE OPTIMIZATION</span>
+          <h2 class="section-title">フロントエンド60fps死守のための設計変更</h2>
+        </div>
+
+        <div class="code-compare reveal-on-scroll">
+          <div class="card">
+            <span class="badge badge-crimson mb-2">Before: メインスレッドJSONパース負荷</span>
+            <pre class="code-block"><code>// 毎秒数千件のJSON.parseとDOM操作でGCスパイク発生
+ws.onmessage = (e) =&gt; {
+  const payload = JSON.parse(e.data);
+  payload.sensors.forEach((s) =&gt; {
+    updateSvgMarker(s.id, s.tideLevel); // 再レイアウト誘発
+  });
+};</code></pre>
+          </div>
+          <div class="card">
+            <span class="badge badge-green mb-2">After: Binary Frame + Worker + TypedArray転送</span>
+            <pre class="code-block"><code>// Web WorkerへArrayBufferをゼロコピー転送(Transferable)
+ws.binaryType = "arraybuffer";
+ws.onmessage = ({ data }) =&gt; {
+  worker.postMessage(data, [data]); // O(1) 所有権移譲
+};
+// Worker側でFloat32Array頂点バッファ生成 → WebGL2一括描画</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <tanaka-pager></tanaka-pager>
+  <tanaka-footer></tanaka-footer>
+</body>
+</html>

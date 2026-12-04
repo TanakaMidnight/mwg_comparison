@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      document.querySelector('meta[name="color-scheme"]').content =
+        localStorage.getItem('color-scheme') ?? 'light dark';
+    } catch {}
+  </script>
+
+  <title>プロフィール・経歴 | TANAKA ポートフォリオ</title>
+  <meta name="description" content="四国出身システムエンジニア Tanaka の経歴、設計信念、香川・徳島・愛媛・高知との関わりを紹介するページ。">
+
+  <link rel="stylesheet" href="css/layers.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/animations.css">
+
+  <link rel="expect" href="#hero" blocking="render">
+  <script async blocking="render" src="js/transition-setup.js"></script>
+
+  <script type="module" src="js/core.js"></script>
+  <script type="module" src="js/components.js"></script>
+  <script type="module" src="js/scroll-fallback.js"></script>
+
+  <script type="speculationrules">
+    {
+      "prefetch": [{ "tag": "tanaka-prefetch", "where": { "href_matches": "/*" }, "eagerness": "eager" }],
+      "prerender": [{
+        "tag": "tanaka-prerender",
+        "where": { "and": [{ "href_matches": "/*" }, { "not": { "selector_matches": ".do-not-prerender" } }] },
+        "eagerness": "moderate"
+      }]
+    }
+  </script>
+</head>
+<body>
+  <div id="scroll-progress" aria-hidden="true"></div>
+  <a class="skip-link visually-hidden" href="#main-heading">メインコンテンツへ移動</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="index.html">
+        <svg class="logo-mark" aria-hidden="true" viewBox="0 0 40 40" fill="none">
+          <rect x="3" y="3" width="34" height="34" rx="10" stroke="currentColor" stroke-width="2.2" />
+          <path d="M11 13h18M20 13v16" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" />
+          <circle cx="20" cy="24" r="7" stroke="var(--seto-cyan)" stroke-width="1.8" stroke-dasharray="4 3" />
+          <circle cx="20" cy="8" r="2.2" fill="var(--yuzu-amber)" />
+        </svg>
+        <span>TANAKA</span>
+        <span class="logo-origin">SHIKOKU</span>
+      </a>
+
+      <nav class="site-nav" aria-label="プライマリ">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">
+          <span>メニュー</span>
+        </button>
+
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a class="nav-link" href="index.html">ホーム</a></li>
+          <li><a class="nav-link" href="about.html" aria-current="page">プロフィール</a></li>
+          <li class="nav-dropdown">
+            <button class="dropdown-trigger" type="button" aria-expanded="false" aria-controls="menu-projects" popovertarget="menu-projects">実績・設計</button>
+            <ul id="menu-projects" class="dropdown-list">
+              <li><a class="nav-link" href="projects.html">プロジェクト一覧</a></li>
+              <li><a class="nav-link" href="project-setouchi.html">Case 01: Setouchi Mesh</a></li>
+              <li><a class="nav-link" href="project-uzushio.html">Case 02: Uzushio Stream</a></li>
+            </ul>
+          </li>
+          <li><a class="nav-link" href="skills.html">技術スタック</a></li>
+          <li class="nav-dropdown">
+            <button class="dropdown-trigger" type="button" aria-expanded="false" aria-controls="menu-explore" popovertarget="menu-explore">四国・実験室</button>
+            <ul id="menu-explore" class="dropdown-list">
+              <li><a class="nav-link" href="lab.html">Web先端ラボ (Lab)</a></li>
+              <li><a class="nav-link" href="shikoku.html">四国スピリット＆お遍路</a></li>
+              <li><a class="nav-link" href="articles.html">技術記事・登壇ログ</a></li>
+            </ul>
+          </li>
+          <li><a class="nav-link" href="contact.html">お問い合わせ</a></li>
+        </ul>
+
+        <div class="header-actions">
+          <button type="button" class="icon-btn" style="--icon-start: var(--icon-command);" commandfor="command-palette-dialog" command="show-modal">
+            ⌘K <span class="palette-label">パレット</span><span class="visually-hidden">・テーマ設定を開く</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section id="hero" class="hero-shell section">
+      <div class="container two-col-split">
+        <div style="display:grid;gap:var(--space-4);">
+          <span class="eyebrow">02番札所 // PROFILE &amp; SHIKOKU ORIGIN</span>
+          <h1 id="main-heading" tabindex="-1">瀬戸内の海風と、<br>分散システムの合理性。</h1>
+          <p class="prose" style="color:var(--ink-muted);font-size:var(--text-lg);">
+            香川県高松市出身。高専時代にLinuxカーネルとTCP/IPスタックの実装に魅了され、東京のクラウド基盤企業でのテックリードを経て、現在は四国と東京を結ぶリモートワーク拠点でミッションクリティカルなシステム設計と高速フロントエンド基盤を手掛けています。
+          </p>
+          <div style="display:flex;gap:var(--space-3);flex-wrap:wrap;">
+            <a class="btn btn-primary" href="shikoku.html" style="--icon-end: var(--icon-arrow-right);">四国スピリットを詳しく見る</a>
+            <a class="btn" href="contact.html">設計相談をする</a>
+          </div>
+        </div>
+
+        <aside class="card" style="display:grid;gap:var(--space-3);">
+          <h2 style="font-size:var(--text-xl);">エンジニア・プロファイル諸元</h2>
+          <dl style="display:grid;gap:var(--space-2);margin:0;">
+            <div style="display:flex;justify-content:space-between;border-block-end:1px solid var(--border-subtle);padding-block:0.4rem;">
+              <dt style="color:var(--ink-muted);">氏名 / ハンドル</dt>
+              <dd class="mono" style="font-weight:700;">Tanaka (田中 颯太)</dd>
+            </div>
+            <div style="display:flex;justify-content:space-between;border-block-end:1px solid var(--border-subtle);padding-block:0.4rem;">
+              <dt style="color:var(--ink-muted);">出身地</dt>
+              <dd style="font-weight:700;">四国・香川県高松市</dd>
+            </div>
+            <div style="display:flex;justify-content:space-between;border-block-end:1px solid var(--border-subtle);padding-block:0.4rem;">
+              <dt style="color:var(--ink-muted);">得意領域</dt>
+              <dd style="font-weight:700;">分散基盤 / eBPF / Web標準UI</dd>
+            </div>
+            <div style="display:flex;justify-content:space-between;padding-block:0.4rem;">
+              <dt style="color:var(--ink-muted);">好物（燃料）</dt>
+              <dd style="font-weight:700;">釜玉うどん・骨付鳥・宇和島鯛めし</dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 四国4県タブ（focusgroup + anchor-name下線 + hidden="until-found" + beforematch対応） -->
+    <section class="section">
+      <div class="container" style="display:grid;gap:var(--space-4);">
+        <div style="display:grid;gap:var(--space-2);">
+          <span class="eyebrow">INTERACTIVE TABS // FOCUSGROUP &amp; ANCHOR UNDERLINE</span>
+          <h2>四国4県でのバックグラウンド</h2>
+          <p class="prose" style="color:var(--ink-muted);">
+            下のタブは <code>focusgroup="tablist nomemory"</code> によるキーボード移動と、CSS Anchor Positioning による下線スライドを備えています。また非選択タブ内も <code>hidden="until-found"</code> によりブラウザのページ内検索（Ctrl+F）でヒットし自動で開きます。
+          </p>
+        </div>
+
+        <div class="tabs-shell">
+          <div class="tablist-scroll" focusgroup="tablist nomemory" aria-label="四国4県のバックグラウンド">
+            <button type="button" class="tab-btn" id="tab-kagawa" aria-selected="true" focusgroupstart>香川（讃岐）</button>
+            <button type="button" class="tab-btn" id="tab-tokushima" aria-selected="false">徳島（阿波）</button>
+            <button type="button" class="tab-btn" id="tab-ehime" aria-selected="false">愛媛（伊予）</button>
+            <button type="button" class="tab-btn" id="tab-kochi" aria-selected="false">高知（土佐）</button>
+          </div>
+
+          <div class="tab-panels-grid">
+            <div role="tabpanel" aria-labelledby="tab-kagawa" tabindex="0">
+              <div class="tab-panel-inner">
+                <h3>香川・讃岐：原点となった高専時代と瀬戸内アート</h3>
+                <p class="prose" style="color:var(--ink-muted);margin-block-start:var(--space-2);">
+                  高松市で生まれ育ち、直島や栗林公園の幾何学的な空間構成に親しみながら育ちました。学生時代は高専の電算部でC言語によるTCPソケット多重化と組み込みLinuxを自作。毎朝のうどん巡りで培った「早くて正確でコシのある仕事」が信条です。
+                </p>
+              </div>
+            </div>
+
+            <div role="tabpanel" aria-labelledby="tab-tokushima" hidden="until-found">
+              <div class="tab-panel-inner">
+                <h3>徳島・阿波：鳴門の渦潮とサテライトオフィス文化</h3>
+                <p class="prose" style="color:var(--ink-muted);margin-block-start:var(--space-2);">
+                  神山町のサテライトオフィスムーブメントに触発され、地方拠点からの分散チーム開発を実践。鳴門海峡の複雑な潮汐エネルギーから着想を得たイベント駆動ストリームアーキテクチャは、Case 02の「Uzushio Stream Engine」へと結実しています。
+                </p>
+              </div>
+            </div>
+
+            <div role="tabpanel" aria-labelledby="tab-ehime" hidden="until-found">
+              <div class="tab-panel-inner">
+                <h3>愛媛・伊予：しまなみ海道と海上エッジネットワーク</h3>
+                <p class="prose" style="color:var(--ink-muted);margin-block-start:var(--space-2);">
+                  今治〜尾道間の島嶼インフラ実証プロジェクトに参画し、フェリーや島々を無線メッシュで繋ぐエッジ基盤を構築。道後温泉のように長年愛され続ける「壊れにくく手触りの良い設計」を大切にしています。
+                </p>
+              </div>
+            </div>
+
+            <div role="tabpanel" aria-labelledby="tab-kochi" hidden="until-found">
+              <div class="tab-panel-inner">
+                <h3>高知・土佐：黒潮の開拓魂とWeb標準実験</h3>
+                <p class="prose" style="color:var(--ink-muted);margin-block-start:var(--space-2);">
+                  仁淀川の圧倒的な透明度（仁淀ブルー）のように、ブラックボックスを排して見通しの良いコードを書くことを重視。フレームワークに頼らないWeb標準の実験場として、黒潮の如き推進力で最新仕様を検証し続けています。
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 経歴タイムライン（Scroll Entry Effects） -->
+    <section class="section deferred-section">
+      <div class="container" style="display:grid;gap:var(--space-4);">
+        <span class="eyebrow">CAREER TIMELINE // SCROLL REVEAL</span>
+        <h2>キャリア年表</h2>
+        <div class="bento-grid">
+          <article class="card reveal-card" style="display:grid;gap:var(--space-2);">
+            <span class="mono" style="color:var(--seto-cyan);font-weight:700;">2017 - 2020</span>
+            <h3>四国・高専にてカーネルとネットワークを専攻</h3>
+            <p style="color:var(--ink-muted);font-size:var(--text-sm);">
+              C/Rustを用いた独自パケットフィルタと小規模クラスタの構築。競技プログラミングとOSSコントリビューションを開始。
+            </p>
+          </article>
+          <article class="card reveal-card" style="display:grid;gap:var(--space-2);">
+            <span class="mono" style="color:var(--seto-cyan);font-weight:700;">2020 - 2023</span>
+            <h3>大規模SaaS企業 インフラ／SREリード</h3>
+            <p style="color:var(--ink-muted);font-size:var(--text-sm);">
+              Kubernetesマルチクラスタ運用、Go製APIゲートウェイの刷新（P99レイテンシ64%削減）、およびeBPF可観測性基盤を導入。
+            </p>
+          </article>
+          <article class="card reveal-card" style="display:grid;gap:var(--space-2);">
+            <span class="mono" style="color:var(--seto-cyan);font-weight:700;">2024 - 2026</span>
+            <h3>独立系システムアーキテクト（四国・東京拠点）</h3>
+            <p style="color:var(--ink-muted);font-size:var(--text-sm);">
+              エッジ分散基盤・リアルタイムテレメトリ・Web標準ゼロ依存フロントエンドの技術顧問および設計実装を主導。
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-meta" style="margin-block-start:0;padding-block-start:0;border:0;">
+        <span>© 2026 Tanaka // 02番札所 Profile.</span>
+        <div style="display:flex;gap:var(--space-3);flex-wrap:wrap;">
+          <a href="index.html">← ホームへ</a>
+          <a href="projects.html">次へ：プロジェクト一覧 →</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

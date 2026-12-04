@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="dark" data-dialect="std">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Skills & Architecture | Tanaka Portfolio — 第3番札所</title>
+  <meta name="description" content="Tanakaの技術スタック、Web標準・バックエンド・クラウドインフラ・グラフィックスの習熟度をインタラクティブレーダーチャートで紹介。">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <script src="js/core.js" defer></script>
+  <script src="js/visual-engine.js" defer></script>
+  <script src="js/audio-engine.js" defer></script>
+  <script src="js/pages/home-about-skills.js" defer></script>
+</head>
+<body>
+  <tanaka-header></tanaka-header>
+
+  <main class="main-content">
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">⛩️ 第3番・讃岐石垣寺 // SKILLS & ARCHITECTURE</span>
+          <h1 class="section-title split-text" data-dialect-shikoku="丸亀城の石垣みたいに、揺るがん技術スタック積んどるけん">
+            丸亀城の石垣のように組み上げた技術スタック
+          </h1>
+          <p class="section-desc">
+            ブラウザの最新標準仕様から、Go/Rustによる高並行バックエンド、KubernetesとeBPFを用いたクラウド基盤まで。下の切り替えボタンでレーダーチャートが滑らかにモーフィングします。
+          </p>
+        </div>
+
+        <div class="skills-layout">
+          <!-- 左側: インタラクティブレーダーチャート -->
+          <div class="card reveal-on-scroll">
+            <div class="flex-wrap" style="justify-content:space-between; margin-bottom:1rem;">
+              <strong id="radar-dataset-label">総合バランス (Full-Stack SE)</strong>
+              <span class="badge badge-cyan">Canvas 2D Interpolation</span>
+            </div>
+
+            <div class="flex-wrap" style="margin-bottom:1rem;">
+              <button type="button" class="icon-btn" data-radar-mode="all" aria-pressed="true">総合</button>
+              <button type="button" class="icon-btn" data-radar-mode="frontend" aria-pressed="false">フロント深掘り</button>
+              <button type="button" class="icon-btn" data-radar-mode="backend" aria-pressed="false">バックエンド/基盤</button>
+            </div>
+
+            <canvas id="skills-radar-canvas" style="width:100%; max-width:420px; aspect-ratio:1/1; margin-inline:auto;" aria-label="技術スキルレーダーチャート"></canvas>
+          </div>
+
+          <!-- 右側: カテゴリ別スキルメータ -->
+          <div style="display:grid; gap:1rem;">
+            <article class="card tilt-card reveal-on-scroll">
+              <div class="flex-wrap" style="justify-content:space-between;">
+                <h3>🎨 Frontend & Web Standards</h3>
+                <span class="badge badge-cyan">専門領域</span>
+              </div>
+              <p class="text-secondary mt-1" style="font-size:0.86rem;">
+                HTML5 Semantic / View Transitions API / Popover API / Custom Elements / CSS Houdini (@property) / Scroll-Driven Animations / TypeScript
+              </p>
+              <div style="margin-top:0.85rem; display:grid; gap:0.65rem;">
+                <div>
+                  <div style="display:flex; justify-content:space-between; font-size:0.82rem;"><span>Vanilla JS / Web Components / DOM</span><span class="mono">98%</span></div>
+                  <div class="skill-meter-track"><div class="skill-meter-fill" style="--skill-level:98%"></div></div>
+                </div>
+                <div>
+                  <div style="display:flex; justify-content:space-between; font-size:0.82rem;"><span>Modern CSS (@layer, oklch, Container Query)</span><span class="mono">96%</span></div>
+                  <div class="skill-meter-track"><div class="skill-meter-fill" style="--skill-level:96%"></div></div>
+                </div>
+                <div>
+                  <div style="display:flex; justify-content:space-between; font-size:0.82rem;"><span>WebGL2 / GLSL / Canvas2D / Web Audio</span><span class="mono">90%</span></div>
+                  <div class="skill-meter-track"><div class="skill-meter-fill" style="--skill-level:90%"></div></div>
+                </div>
+              </div>
+            </article>
+
+            <article class="card tilt-card reveal-on-scroll">
+              <div class="flex-wrap" style="justify-content:space-between;">
+                <h3>⚙️ Backend & Distributed Systems</h3>
+                <span class="badge badge-green">高スループット</span>
+              </div>
+              <p class="text-secondary mt-1" style="font-size:0.86rem;">
+                Go / Rust / Node.js / Python / PostgreSQL / Redis / gRPC / Kafka / GraphQL / 分散合意・キャッシュ設計
+              </p>
+              <div style="margin-top:0.85rem; display:grid; gap:0.65rem;">
+                <div>
+                  <div style="display:flex; justify-content:space-between; font-size:0.82rem;"><span>Go / gRPC / 並行・非同期ストリーム</span><span class="mono">95%</span></div>
+                  <div class="skill-meter-track"><div class="skill-meter-fill" style="--skill-level:95%"></div></div>
+                </div>
+                <div>
+                  <div style="display:flex; justify-content:space-between; font-size:0.82rem;"><span>PostgreSQL パーティショニング＆チューニング</span><span class="mono">92%</span></div>
+                  <div class="skill-meter-track"><div class="skill-meter-fill" style="--skill-level:92%"></div></div>
+                </div>
+                <div>
+                  <div style="display:flex; justify-content:space-between; font-size:0.82rem;"><span>Rust / WebAssembly / システムプログラミング</span><span class="mono">86%</span></div>
+                  <div class="skill-meter-track"><div class="skill-meter-fill" style="--skill-level:86%"></div></div>
+                </div>
+              </div>
+            </article>
+
+            <article class="card tilt-card reveal-on-scroll">
+              <div class="flex-wrap" style="justify-content:space-between;">
+                <h3>☁️ Cloud, SRE & Security</h3>
+                <span class="badge badge-amber">運用・観測性</span>
+              </div>
+              <p class="text-secondary mt-1" style="font-size:0.86rem;">
+                AWS / GCP / Kubernetes / Terraform / Docker / Linux eBPF / OpenTelemetry / CI/CD自動化 / ゼロトラスト
+              </p>
+              <div style="margin-top:0.85rem; display:grid; gap:0.65rem;">
+                <div>
+                  <div style="display:flex; justify-content:space-between; font-size:0.82rem;"><span>Kubernetes / Terraform IaC</span><span class="mono">90%</span></div>
+                  <div class="skill-meter-track"><div class="skill-meter-fill" style="--skill-level:90%"></div></div>
+                </div>
+                <div>
+                  <div style="display:flex; justify-content:space-between; font-size:0.82rem;"><span>Observability & パフォーマンス計測</span><span class="mono">93%</span></div>
+                  <div class="skill-meter-track"><div class="skill-meter-fill" style="--skill-level:93%"></div></div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- このサイトで使っている先端技術マトリクス -->
+        <div class="section-header mt-4 reveal-on-scroll">
+          <span class="section-kicker">// SELF-HOSTED PROOF OF SKILL</span>
+          <h2 class="section-title">本ポートフォリオ自体に実装された最新Web標準一覧</h2>
+        </div>
+
+        <div class="grid-4">
+          <div class="card reveal-on-scroll">
+            <span class="mono text-accent">CSS @view-transition</span>
+            <h3 class="mt-1" style="font-size:1.05rem;">MPAクロス遷移</h3>
+            <p class="text-secondary mt-1" style="font-size:0.84rem;">SPAルータなしでHTMLファイル間の遷移に滑らかなアニメーションを付与。</p>
+          </div>
+          <div class="card reveal-on-scroll">
+            <span class="mono text-accent">CSS :has() &amp; @container</span>
+            <h3 class="mt-1" style="font-size:1.05rem;">状態＆親幅レスポンシブ</h3>
+            <p class="text-secondary mt-1" style="font-size:0.84rem;">次ページのフィルタUIではJSを介さずCSSセレクタだけでカードを絞り込み。</p>
+          </div>
+          <div class="card reveal-on-scroll">
+            <span class="mono text-accent">Blob Web Worker</span>
+            <h3 class="mt-1" style="font-size:1.05rem;">ゼロ依存マルチスレッド</h3>
+            <p class="text-secondary mt-1" style="font-size:0.84rem;">file://環境でも動作する動的Blobワーカー生成による並列ベンチマーク。</p>
+          </div>
+          <div class="card reveal-on-scroll">
+            <span class="mono text-accent">WebGL2 &amp; Web Audio</span>
+            <h3 class="mt-1" style="font-size:1.05rem;">数式生成AVエンジン</h3>
+            <p class="text-secondary mt-1" style="font-size:0.84rem;">画像や音声ファイルを1バイトも読み込まずシェーダーと音色をリアルタイム合成。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <tanaka-pager></tanaka-pager>
+  <tanaka-footer></tanaka-footer>
+</body>
+</html>

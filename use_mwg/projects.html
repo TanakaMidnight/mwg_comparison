@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      document.querySelector('meta[name="color-scheme"]').content =
+        localStorage.getItem('color-scheme') ?? 'light dark';
+    } catch {}
+  </script>
+
+  <title>プロジェクト一覧 | TANAKA ポートフォリオ</title>
+  <meta name="description" content="Tanaka が設計・実装した分散システム・ストリーム処理・エッジネットワーク実績の一覧。moveBefore()と要素スコープView Transitionによる動的並び替え対応。">
+
+  <link rel="stylesheet" href="css/layers.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/animations.css">
+
+  <link rel="expect" href="#hero" blocking="render">
+  <script async blocking="render" src="js/transition-setup.js"></script>
+
+  <script type="module" src="js/core.js"></script>
+  <script type="module" src="js/components.js"></script>
+  <script type="module" src="js/scroll-fallback.js"></script>
+
+  <script type="speculationrules">
+    {
+      "prefetch": [{ "tag": "tanaka-prefetch", "where": { "href_matches": "/*" }, "eagerness": "eager" }],
+      "prerender": [{
+        "tag": "tanaka-prerender",
+        "where": { "and": [{ "href_matches": "/*" }, { "not": { "selector_matches": ".do-not-prerender" } }] },
+        "eagerness": "moderate"
+      }]
+    }
+  </script>
+</head>
+<body>
+  <div id="scroll-progress" aria-hidden="true"></div>
+  <a class="skip-link visually-hidden" href="#main-heading">メインコンテンツへ移動</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="index.html">
+        <svg class="logo-mark" aria-hidden="true" viewBox="0 0 40 40" fill="none">
+          <rect x="3" y="3" width="34" height="34" rx="10" stroke="currentColor" stroke-width="2.2" />
+          <path d="M11 13h18M20 13v16" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" />
+          <circle cx="20" cy="24" r="7" stroke="var(--seto-cyan)" stroke-width="1.8" stroke-dasharray="4 3" />
+          <circle cx="20" cy="8" r="2.2" fill="var(--yuzu-amber)" />
+        </svg>
+        <span>TANAKA</span>
+        <span class="logo-origin">SHIKOKU</span>
+      </a>
+
+      <nav class="site-nav" aria-label="プライマリ">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">
+          <span>メニュー</span>
+        </button>
+
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a class="nav-link" href="index.html">ホーム</a></li>
+          <li><a class="nav-link" href="about.html">プロフィール</a></li>
+          <li class="nav-dropdown">
+            <button class="dropdown-trigger" type="button" data-current-branch="true" aria-expanded="false" aria-controls="menu-projects" popovertarget="menu-projects">実績・設計</button>
+            <ul id="menu-projects" class="dropdown-list">
+              <li><a class="nav-link" href="projects.html" aria-current="page">プロジェクト一覧</a></li>
+              <li><a class="nav-link" href="project-setouchi.html">Case 01: Setouchi Mesh</a></li>
+              <li><a class="nav-link" href="project-uzushio.html">Case 02: Uzushio Stream</a></li>
+            </ul>
+          </li>
+          <li><a class="nav-link" href="skills.html">技術スタック</a></li>
+          <li class="nav-dropdown">
+            <button class="dropdown-trigger" type="button" aria-expanded="false" aria-controls="menu-explore" popovertarget="menu-explore">四国・実験室</button>
+            <ul id="menu-explore" class="dropdown-list">
+              <li><a class="nav-link" href="lab.html">Web先端ラボ (Lab)</a></li>
+              <li><a class="nav-link" href="shikoku.html">四国スピリット＆お遍路</a></li>
+              <li><a class="nav-link" href="articles.html">技術記事・登壇ログ</a></li>
+            </ul>
+          </li>
+          <li><a class="nav-link" href="contact.html">お問い合わせ</a></li>
+        </ul>
+
+        <div class="header-actions">
+          <button type="button" class="icon-btn" style="--icon-start: var(--icon-command);" commandfor="command-palette-dialog" command="show-modal">
+            ⌘K <span class="palette-label">パレット</span><span class="visually-hidden">・テーマ設定を開く</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section id="hero" class="hero-shell section">
+      <div class="container" style="display:grid;gap:var(--space-4);">
+        <span class="eyebrow">03番札所 // PROJECT ARCHIVE &amp; DYNAMIC SORT</span>
+        <h1 id="main-heading" tabindex="-1">システム構築実績アーカイブ</h1>
+        <p class="prose" style="color:var(--ink-muted);font-size:var(--text-lg);">
+          分散ネットワーク・ストリーム処理・eBPF・Web標準基盤まで。
+          下のフィルタとソートは <code>appearance: base-select</code> でスタイリングし、<code>Node.moveBefore()</code> と <code>startViewTransition()</code>（<code>view-transition-name: match-element</code>）によりノードを破棄せず滑らかに再配置します。
+        </p>
+
+        <!-- コントロールバー -->
+        <div class="card" style="display:flex;flex-wrap:wrap;gap:var(--space-4);align-items:end;">
+          <div class="field" style="min-inline-size:14rem;">
+            <label for="project-category">技術ドメインで絞り込み</label>
+            <select id="project-category" class="brand-select" name="category">
+              <button><selectedcontent></selectedcontent></button>
+              <option value="all" selected>すべての領域 (6件)</option>
+              <option value="distributed">分散基盤・エッジ</option>
+              <option value="stream">低遅延ストリーム</option>
+              <option value="platform">Web標準・可視化</option>
+            </select>
+          </div>
+
+          <div class="field" style="min-inline-size:14rem;">
+            <label for="project-sort">並び替え基準</label>
+            <select id="project-sort" class="brand-select" name="sort">
+              <button><selectedcontent></selectedcontent></button>
+              <option value="impact" selected>インパクト順</option>
+              <option value="year">新しい年代順</option>
+              <option value="latency">低レイテンシ順 (ms)</option>
+            </select>
+          </div>
+
+          <p id="projects-sort-status" role="status" class="visually-hidden"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div id="projects-grid" class="subgrid-cards hover-group">
+          <article class="card subgrid-card sortable-project card-host" data-category="distributed" data-impact="98" data-year="2026" data-latency="11">
+            <span class="tag tag-shikoku" style="justify-self:start;">分散基盤 // 愛媛・しまなみ</span>
+            <h2 class="card-title" data-morph-title>
+              <a href="project-setouchi.html" interestfor="hc-setouchi">Setouchi Edge Mesh</a>
+            </h2>
+            <p style="color:var(--ink-muted);">
+              離島・船舶・工場を結ぶGo + eBPF + Raft分散エッジネットワーク。断線耐性と自動経路復旧を実現。
+            </p>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-2);">
+              <span class="mono" style="font-size:var(--text-xs);color:var(--sanuki-emerald);">P99: 11ms (2026)</span>
+              <a class="btn btn-primary" href="project-setouchi.html">詳細ケーススタディ</a>
+            </div>
+            <div id="hc-setouchi" popover="hint" class="hovercard">
+              <h3 class="hovercard-title">Setouchi Edge Mesh</h3>
+              <p style="font-size:var(--text-sm);color:var(--ink-muted);">42ノード自律メッシュ。クリックでタイトルが詳細ページへモーフします。</p>
+            </div>
+          </article>
+
+          <article class="card subgrid-card sortable-project card-host" data-category="stream" data-impact="96" data-year="2025" data-latency="2">
+            <span class="tag tag-shikoku" style="justify-self:start;">ストリーム // 徳島・鳴門</span>
+            <h2 class="card-title" data-morph-title>
+              <a href="project-uzushio.html" interestfor="hc-uzushio">Uzushio Stream Engine</a>
+            </h2>
+            <p style="color:var(--ink-muted);">
+              Rust製ロックフリーリングバッファによる1.4M events/secのリアルタイム集約パイプラインとWeb Worker診断UI。
+            </p>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-2);">
+              <span class="mono" style="font-size:var(--text-xs);color:var(--seto-cyan);">P99: 2ms (2025)</span>
+              <a class="btn btn-primary" href="project-uzushio.html">詳細ケーススタディ</a>
+            </div>
+            <div id="hc-uzushio" popover="hint" class="hovercard">
+              <h3 class="hovercard-title">Uzushio Stream Engine</h3>
+              <p style="font-size:var(--text-sm);color:var(--ink-muted);">メモリ割当92%削減のゼロコピー設計とベンチマーク実行器を搭載。</p>
+            </div>
+          </article>
+
+          <article class="card subgrid-card sortable-project card-host" data-category="distributed" data-impact="90" data-year="2024" data-latency="8">
+            <span class="tag" style="justify-self:start;">観測性 // eBPF</span>
+            <h2 class="card-title">Sanuki eBPF Trace</h2>
+            <p style="color:var(--ink-muted);">
+              アプリ無改修でカーネルソケット・HTTP/3・TLSハンドシェイクをミリ秒精度で可視化する軽量エージェント。
+            </p>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-2);">
+              <span class="mono" style="font-size:var(--text-xs);color:var(--ink-muted);">P99: 8ms (2024)</span>
+              <button type="button" class="btn" commandfor="dlg-sanuki-trace" command="show-modal">設計概要を開く</button>
+            </div>
+          </article>
+
+          <article class="card subgrid-card sortable-project card-host" data-category="platform" data-impact="88" data-year="2026" data-latency="4">
+            <span class="tag tag-shikoku" style="justify-self:start;">Web標準 // 高知・黒潮</span>
+            <h2 class="card-title">Kuroshio Zero-Dep Design System</h2>
+            <p style="color:var(--ink-muted);">
+              React/Tailwindを撤廃し、<code>@layer</code>・<code>light-dark()</code>・Popover・Invoker Commandsで構築した社内管理基盤。
+            </p>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-2);">
+              <span class="mono" style="font-size:var(--text-xs);color:var(--ink-muted);">INP: 4ms (2026)</span>
+              <a class="btn" href="lab.html">ラボで体験</a>
+            </div>
+          </article>
+
+          <article class="card subgrid-card sortable-project card-host" data-category="stream" data-impact="85" data-year="2023" data-latency="15">
+            <span class="tag" style="justify-self:start;">金融・決済 // 高可用</span>
+            <h2 class="card-title">Awa Indigo Ledger</h2>
+            <p style="color:var(--ink-muted);">
+              冪等性保証とイベントソーシングを組み合わせたマイクロサービス台帳システム。監査ログの不変性を保証。
+            </p>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-2);">
+              <span class="mono" style="font-size:var(--text-xs);color:var(--ink-muted);">P99: 15ms (2023)</span>
+              <button type="button" class="btn" commandfor="dlg-awa-ledger" command="show-modal">設計概要を開く</button>
+            </div>
+          </article>
+
+          <article class="card subgrid-card sortable-project card-host" data-category="platform" data-impact="82" data-year="2025" data-latency="6">
+            <span class="tag tag-shikoku" style="justify-self:start;">防災・自治体 // 四国広域</span>
+            <h2 class="card-title">Iyo Coastal Telemetry Portal</h2>
+            <p style="color:var(--ink-muted);">
+              オフライン耐性とWCAG AA準拠を徹底した沿岸潮位・防災ダッシュボード。低帯域回線でも瞬時に初期描画。
+            </p>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-2);">
+              <span class="mono" style="font-size:var(--text-xs);color:var(--ink-muted);">LCP: 0.4s (2025)</span>
+              <a class="btn" href="shikoku.html">地域連携を見る</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 詳細概要モーダル（Invoker Commands + closedby="any" + Top Layerアニメ） -->
+  <dialog id="dlg-sanuki-trace" class="app-dialog" closedby="any" aria-labelledby="dlg-sanuki-title">
+    <div class="dialog-surface">
+      <div class="dialog-header">
+        <h1 id="dlg-sanuki-title">Sanuki eBPF Trace 設計概要</h1>
+        <button type="button" class="icon-btn" commandfor="dlg-sanuki-trace" command="close">✕ 閉じる</button>
+      </div>
+      <p style="color:var(--ink-muted);">
+        Linuxカーネルの <code>kprobe</code> / <code>sock_ops</code> を用い、コンテナ間通信の遅延要因をゼロオーバーヘッド近くで収集。讃岐うどんの製麺工程のように無駄のないパイプラインで、CPU負荷1.2%未満を維持しました。
+      </p>
+      <ul style="padding-inline-start:1.25rem;color:var(--ink-muted);display:grid;gap:0.35rem;">
+        <li>対象規模: Kubernetes 180ノード / 日次40億スパン</li>
+        <li>主要技術: C (libbpf), Rust (Aya), ClickHouse, OpenTelemetry</li>
+        <li>成果: 原因特定MTTRを45分から4分へ短縮</li>
+      </ul>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-awa-ledger" class="app-dialog" closedby="any" aria-labelledby="dlg-awa-title">
+    <div class="dialog-surface">
+      <div class="dialog-header">
+        <h1 id="dlg-awa-title">Awa Indigo Ledger 設計概要</h1>
+        <button type="button" class="icon-btn" commandfor="dlg-awa-ledger" command="close">✕ 閉じる</button>
+      </div>
+      <p style="color:var(--ink-muted);">
+        二重決済を構造的に排除するSagaオーケストレータとPostgreSQL論理レプリケーションを統合。阿波藍の深層色のように、どの時点の状態も正確に再現できるスナップショット設計です。
+      </p>
+      <ul style="padding-inline-start:1.25rem;color:var(--ink-muted);display:grid;gap:0.35rem;">
+        <li>主要技術: Go, PostgreSQL, NATS JetStream, gRPC</li>
+        <li>成果: 年間トランザクション不整合ゼロを達成</li>
+      </ul>
+    </div>
+  </dialog>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-meta" style="margin-block-start:0;padding-block-start:0;border:0;">
+        <span>© 2026 Tanaka // 03番札所 Projects.</span>
+        <div style="display:flex;gap:var(--space-3);flex-wrap:wrap;">
+          <a href="about.html">← プロフィール</a>
+          <a href="project-setouchi.html">次へ：Case 01 Setouchi Mesh →</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

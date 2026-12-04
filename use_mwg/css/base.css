@@ -1,0 +1,286 @@
+/* ==========================================================================
+   base.css
+   - 要素単位のリセット（グローバル * リセットは禁止）
+   - タイポグラフィ、リンク、ボタン、コードブロック（独立ダークテーマ）、CSSアイコンエンジン
+   - スキップリンクと視覚的隠蔽ユーティリティ
+   ========================================================================== */
+
+@layer reset {
+  html {
+    box-sizing: border-box;
+    scroll-behavior: smooth;
+    /* 固定縮小ヘッダーがフォーカス対象を隠さないよう安全余白を確保（WCAG 2.4.11） */
+    scroll-padding-top: calc(var(--header-height) + 1.5rem);
+    scrollbar-gutter: stable;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    margin: 0;
+    min-block-size: 100dvb;
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: 1.65;
+    text-align: start;
+    overflow-wrap: break-word;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* 明示的セレクタによるボックスサイズ継承（* を避ける） */
+  :where(main, header, nav, section, article, aside, footer, div, form, fieldset, dialog, ul, ol, li, figure, pre, table, a, button, summary, input, select, textarea, label, span) {
+    box-sizing: border-box;
+  }
+
+  :where(h1, h2, h3, h4, h5, h6, p, figure, blockquote, dl, dd) {
+    margin: 0;
+  }
+
+  :where(ul, ol) {
+    margin: 0;
+    padding: 0;
+  }
+
+  :where(img, svg, canvas, video) {
+    display: block;
+    max-inline-size: 100%;
+  }
+
+  :where(button, input, select, textarea) {
+    font: inherit;
+    color: inherit;
+  }
+}
+
+@layer base {
+  /* 見出しと本文の組版最適化 */
+  :where(h1, h2, h3, h4) {
+    font-weight: 750;
+    line-height: 1.22;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+    color: var(--ink-primary);
+  }
+
+  h1 {
+    font-size: var(--text-hero);
+  }
+
+  h2 {
+    font-size: var(--text-2xl);
+  }
+
+  h3 {
+    font-size: var(--text-xl);
+  }
+
+  h4 {
+    font-size: var(--text-lg);
+  }
+
+  :where(p, li, blockquote) {
+    text-wrap: pretty;
+  }
+
+  .prose {
+    max-inline-size: 65ch;
+  }
+
+  .mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* フォーカスリング（WCAG 2.4.7 / 1.4.11: 3:1以上の視認性確保） */
+  :where(a:any-link, button, summary, input, select, textarea, [tabindex]):focus-visible {
+    outline: 3px solid var(--seto-cyan);
+    outline-offset: 3px;
+  }
+
+  /* スキップリンクとスクリーンリーダー向け視覚的隠蔽ユーティリティ */
+  .visually-hidden:where(:not(:focus-within, :active)) {
+    position: absolute !important;
+    clip-path: inset(50%) !important;
+    overflow: hidden !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    white-space: nowrap !important;
+  }
+
+  .skip-link {
+    position: fixed;
+    inset-block-start: var(--space-3);
+    inset-inline-start: var(--space-3);
+    z-index: 200;
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-sm);
+    background-color: var(--awa-indigo);
+    color: var(--on-accent);
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: var(--shadow-float);
+  }
+
+  /* リンクとインタラクティブ要素の最小ターゲットサイズ */
+  a:any-link {
+    color: var(--awa-indigo);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.22em;
+
+    &:hover {
+      color: var(--seto-cyan);
+    }
+  }
+
+  /* コンポーネント単位の常時ダークテーマ（コードブロック） */
+  pre,
+  code.code-chip {
+    /* light-dark() トークンを再解決させるため、背景を必ず指定し継承色を上書きする */
+    color-scheme: only dark;
+    background-color: var(--raw-surface-dark);
+    color: var(--raw-ink-dark);
+    accent-color: var(--raw-seto-dark);
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+  }
+
+  pre {
+    padding: var(--space-4) var(--space-5);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--raw-border-dark);
+    overflow-x: auto;
+    line-height: 1.55;
+    tab-size: 2;
+
+    & > code {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+    }
+  }
+
+  code:not(pre code) {
+    padding: 0.12em 0.42em;
+    border-radius: 0.35rem;
+    background-color: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    font-family: var(--font-mono);
+    font-size: 0.88em;
+  }
+
+  /* 定義待機中のカスタム要素は視覚的に隠しつつ、スクリプト未読込でも2秒後に自動復旧する */
+  :where(tanaka-pilgrimage, tanaka-telemetry):not(:defined) {
+    visibility: hidden;
+    opacity: 0;
+    animation: tanaka-defined-fallback 0.2s 2s forwards;
+  }
+
+  @keyframes tanaka-defined-fallback {
+    to {
+      visibility: visible;
+      opacity: 1;
+    }
+  }
+
+  /* 非インタラクティブ[inert]領域の視覚的フィードバック */
+  [inert],
+  [inert] * {
+    opacity: 0.5;
+    cursor: default;
+    user-select: none;
+  }
+
+  /* テキスト選択色のテーマ連動 */
+  ::selection {
+    background-color: color-mix(in oklab, var(--seto-cyan) 28%, transparent);
+    color: var(--ink-primary);
+  }
+}
+
+/* ==========================================================================
+   CSSアイコンエンジン（@property + @container style() + CSS mask）
+   ========================================================================== */
+@layer components {
+  @container style(--icon-start) {
+    ::before {
+      --icon-start: inherit;
+      content: "" / var(--icon-style-alt, "");
+      display: inline-block;
+      inline-size: var(--icon-style-size, 1.1em);
+      block-size: var(--icon-style-size, 1.1em);
+      background-color: var(--icon-style-color, currentColor);
+      mask: var(--icon-start) no-repeat center / contain;
+      vertical-align: calc(0.5cap - var(--icon-style-size, 1.1em) / 2 + var(--icon-style-voffset, -0.02em));
+      flex: none;
+      pointer-events: none;
+      forced-color-adjust: none;
+    }
+
+    :where(:not(.icon, :empty))::before {
+      margin-inline-end: var(--icon-style-spacing, 0.45em);
+    }
+  }
+
+  @container style(--icon-end) {
+    ::after {
+      --icon-end: inherit;
+      content: "" / var(--icon-style-alt, "");
+      display: inline-block;
+      inline-size: var(--icon-style-size, 1.1em);
+      block-size: var(--icon-style-size, 1.1em);
+      background-color: var(--icon-style-color, currentColor);
+      mask: var(--icon-end) no-repeat center / contain;
+      vertical-align: calc(0.5cap - var(--icon-style-size, 1.1em) / 2 + var(--icon-style-voffset, -0.02em));
+      flex: none;
+      pointer-events: none;
+      forced-color-adjust: none;
+    }
+
+    :where(:not(.icon, :empty))::after {
+      margin-inline-start: var(--icon-style-spacing, 0.45em);
+    }
+  }
+
+  .icon:empty {
+    --icon-start: var(--icon);
+  }
+
+  /* Container Style Queries 非対応ブラウザ用クラスフォールバック */
+  @supports not (container-type: normal) {
+    :where(.icon-start, .icon:empty)::before {
+      content: image-set(linear-gradient(transparent 0 100%), var(--icon-start)) / var(--icon-style-alt, "");
+      display: inline-block;
+      inline-size: var(--icon-style-size, 1.1em);
+      block-size: var(--icon-style-size, 1.1em);
+      background-color: var(--icon-style-color, currentColor);
+      mask: var(--icon-start) no-repeat center / contain;
+      flex: none;
+      pointer-events: none;
+    }
+
+    :where(.icon-start:not(.icon, :empty))::before {
+      margin-inline-end: var(--icon-style-spacing, 0.45em);
+    }
+  }
+}
+
+/* Safari WebKit #301609 / #325900 回避用レイヤー */
+@keyframes webkit-301609 {}
+
+@supports ((-webkit-nbsp-mode: normal) or (-webkit-touch-callout: none) or (font: -apple-system-body)) and (content-visibility: auto) {
+  @layer webkit-301609-fix {
+    ::before,
+    ::after {
+      animation: webkit-301609 0s;
+    }
+  }
+}

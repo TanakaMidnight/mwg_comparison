@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="dark" data-dialect="std">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interactive CLI | Tanaka Portfolio — 第9番札所</title>
+  <meta name="description" content="Tanaka Shikoku-OS 対話型CLI端末。コマンド入力やクリック操作で履歴・四国ASCII地図・お遍路進捗・テーマ操作が可能。">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <script src="js/core.js" defer></script>
+  <script src="js/visual-engine.js" defer></script>
+  <script src="js/audio-engine.js" defer></script>
+  <script src="js/pages/terminal.js" defer></script>
+</head>
+<body>
+  <tanaka-header></tanaka-header>
+
+  <main class="main-content">
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">⛩️ 第9番・室戸電脳岬 // INTERACTIVE CLI</span>
+          <h1 class="section-title split-text" data-dialect-shikoku="コマンド打ってサイト操ってみまい！">
+            Shikoku-OS 対話型ターミナル端末
+          </h1>
+          <p class="section-desc">
+            エンジニアらしくコマンドラインからプロフィール、四国ASCII地図、テーマ切替、ページ遷移を操作できます（上下キーでコマンド履歴呼出に対応）。
+          </p>
+        </div>
+
+        <!-- クイック入力ボタン群 -->
+        <div class="flex-wrap mb-2">
+          <button type="button" class="icon-btn" data-cli-cmd="help">help</button>
+          <button type="button" class="icon-btn" data-cli-cmd="shikoku">shikoku</button>
+          <button type="button" class="icon-btn" data-cli-cmd="whoami">whoami</button>
+          <button type="button" class="icon-btn" data-cli-cmd="cat profile.json">cat profile.json</button>
+          <button type="button" class="icon-btn" data-cli-cmd="udon">udon</button>
+          <button type="button" class="icon-btn" data-cli-cmd="uzushio">uzushio</button>
+          <button type="button" class="icon-btn" data-cli-cmd="henro">henro</button>
+          <button type="button" class="icon-btn" data-cli-cmd="ls">ls</button>
+          <button type="button" class="icon-btn" data-cli-cmd="dialect shikoku">dialect shikoku</button>
+        </div>
+
+        <div class="terminal-window reveal-on-scroll">
+          <div class="terminal-titlebar">
+            <div class="window-dots" aria-hidden="true">
+              <span style="background:#f43f5e;"></span>
+              <span style="background:#facc15;"></span>
+              <span style="background:#34d399;"></span>
+            </div>
+            <span>tanaka@shikoku-se: ~/portfolio (bash-emulated)</span>
+            <span class="mono" style="opacity:0.7;">UTF-8</span>
+          </div>
+
+          <div id="terminal-output" class="terminal-output" aria-live="polite"></div>
+
+          <label class="terminal-prompt-row">
+            <span style="color:#34d399; font-weight:700;">tanaka@shikoku:~$</span>
+            <input id="terminal-input" type="text" placeholder="コマンドを入力 (例: help, shikoku, udon, open contact)..." autocomplete="off" autofocus>
+          </label>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <tanaka-pager></tanaka-pager>
+  <tanaka-footer></tanaka-footer>
+</body>
+</html>

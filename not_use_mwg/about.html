@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="dark" data-dialect="std">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About &amp; Roots | Tanaka Portfolio — 第2番札所</title>
+  <meta name="description" content="四国出身システムエンジニアTanakaの経歴、エンジニア哲学、四国四県から受けた技術的インスピレーションを紹介。">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <script src="js/core.js" defer></script>
+  <script src="js/visual-engine.js" defer></script>
+  <script src="js/audio-engine.js" defer></script>
+</head>
+<body>
+  <tanaka-header></tanaka-header>
+
+  <main class="main-content">
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">⛩️ 第2番・阿波藍道場 // ABOUT &amp; ROOTS</span>
+          <h1 class="section-title split-text" data-dialect-shikoku="四国の風土が育てた、骨太のシステムエンジニアやき">
+            四国の風土が育てた、堅牢と革新のエンジニア
+          </h1>
+          <p class="section-desc"
+             data-dialect-shikoku="山と海に囲まれた四国で育ったけんこそ、インフラの大切さもデータの流れも自然と染みついとるんよ。">
+            瀬戸内の穏やかな多島美と太平洋の荒々しい黒潮。二つの顔を持つ四国で育った原体験が、フロントエンドの繊細な手触りとバックエンドの揺るぎない堅牢性を両立させる原動力になっています。
+          </p>
+        </div>
+
+        <!-- プロフィールサマリーカード -->
+        <div class="grid-2">
+          <article class="card tilt-card reveal-on-scroll">
+            <div class="flex-wrap" style="justify-content:space-between;">
+              <span class="badge badge-cyan">Profile Card</span>
+              <span class="mono text-muted" style="font-size:0.78rem;">ID: TNK-338-1335</span>
+            </div>
+            <h2 class="mt-2" style="font-size:1.5rem;">Tanaka（タナカ）</h2>
+            <p class="text-accent mono" style="font-size:0.86rem;">Senior Systems Engineer / Web Architect</p>
+            <p class="text-secondary mt-2" style="font-size:0.93rem;">
+              Webフロントエンドのブラウザ標準API深掘りから、Go/Rustによる高負荷分散システム設計、Kubernetesによるクラウド基盤運用まで一気通貫で設計・実装するシステムエンジニア。
+            </p>
+            <ul style="display:grid; gap:0.5rem; margin-top:1.1rem; font-size:0.88rem;" class="text-secondary">
+              <li>📍 <strong>出身:</strong> 四国（瀬戸内海と四国山地のハイブリッド育ち）</li>
+              <li>🛠 <strong>信条:</strong> 「依存を増やす前に、まず標準技術の本質を極める」</li>
+              <li>🍜 <strong>燃料:</strong> 讃岐うどん（かけ・ひやあつ）、みかん、鰹のたたき</li>
+              <li>🎸 <strong>趣味:</strong> 自作シンセプログラミング・しまなみサイクリング</li>
+            </ul>
+          </article>
+
+          <article class="card tilt-card reveal-on-scroll">
+            <span class="badge badge-amber">Engineering Philosophy</span>
+            <h2 class="mt-2" style="font-size:1.35rem;" data-dialect-shikoku="讃岐うどんの「コシ」と、阿波おどりの「律動」">
+              四国の哲学で語るシステム設計4原則
+            </h2>
+            <div style="display:grid; gap:0.85rem; margin-top:1rem;">
+              <div style="padding:0.75rem; border-radius:var(--radius-sm); background:var(--bg-base); border-left:3px solid var(--accent-sanuki);">
+                <strong>1. 讃岐のコシ（Elastic Resilience）</strong>
+                <p class="text-secondary" style="font-size:0.84rem;">負荷を受けてもポキッと折れず、柔軟に押し返すバックプレッシャー＆グレースフルデグラデーション設計。</p>
+              </div>
+              <div style="padding:0.75rem; border-radius:var(--radius-sm); background:var(--bg-base); border-left:3px solid var(--accent-naruto);">
+                <strong>2. 鳴門の循環（Reactive Stream）</strong>
+                <p class="text-secondary" style="font-size:0.84rem;">非同期イベントが滞りなく循環する、ロックフリーで観測可能性の高いイベント駆動パイプライン。</p>
+              </div>
+              <div style="padding:0.75rem; border-radius:var(--radius-sm); background:var(--bg-base); border-left:3px solid var(--accent-iyokan);">
+                <strong>3. しまなみの架橋（Clean Modularity）</strong>
+                <p class="text-secondary" style="font-size:0.84rem;">境界が明確で疎結合、どの島（モジュール）も独立してテスト・交換できる美しいインターフェース。</p>
+              </div>
+              <div style="padding:0.75rem; border-radius:var(--radius-sm); background:var(--bg-base); border-left:3px solid var(--accent-tosa);">
+                <strong>4. 土佐のいごっそう（Zero Compromise）</strong>
+                <p class="text-secondary" style="font-size:0.84rem;">セキュリティ、アクセシビリティ、Core Web Vitalsの計測数値には一切の妥協を許さない姿勢。</p>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- 経歴タイムライン -->
+        <div class="section-header mt-4 reveal-on-scroll">
+          <span class="section-kicker">// CAREER TIMELINE</span>
+          <h2 class="section-title">エンジニアとしての歩み</h2>
+        </div>
+
+        <div class="timeline">
+          <div class="timeline-item card reveal-on-scroll">
+            <span class="badge badge-cyan">2016 — 2019 // 四国時代</span>
+            <h3 class="mt-1">基礎計算機科学とWeb標準との出会い</h3>
+            <p class="text-secondary mt-1" style="font-size:0.9rem;">
+              四国の大学・コミュニティでC言語・OS・ネットワークの基礎を学ぶ一方、フレームワークを使わずCanvasやWebGLで表現する楽しさに目覚める。地元観光や地域交通データを可視化するハッカソンで複数受賞。
+            </p>
+          </div>
+
+          <div class="timeline-item card reveal-on-scroll">
+            <span class="badge badge-green">2019 — 2022 // 業務システム＆クラウド</span>
+            <h3 class="mt-1">大規模Webアプリケーション・マイクロサービス設計</h3>
+            <p class="text-secondary mt-1" style="font-size:0.9rem;">
+              エンタープライズおよびSaaS領域でバックエンド（Go / PostgreSQL）とフロントエンド設計を担当。月間数億リクエストを捌くAPI基盤のレイテンシを1/4に削減し、デザインシステムのWeb Components化を主導。
+            </p>
+          </div>
+
+          <div class="timeline-item card reveal-on-scroll">
+            <span class="badge badge-amber">2022 — 2026 // アーキテクト＆テックリード</span>
+            <h3 class="mt-1">分散リアルタイム処理・ブラウザ先端技術リード</h3>
+            <p class="text-secondary mt-1" style="font-size:0.9rem;">
+              防災・モビリティ領域のリアルタイムストリーム基盤（Rust/Go/eBPF）とWebGL2統合ダッシュボードのアーキテクチャを担当。現在も四国への技術還元プロジェクトやOSS活動を継続中。
+            </p>
+          </div>
+        </div>
+
+        <!-- Q&Aアコーディオン (CSS interpolate-size) -->
+        <div class="section-header mt-4 reveal-on-scroll">
+          <span class="section-kicker">// FAQ (Native &lt;details&gt; + interpolate-size)</span>
+          <h2 class="section-title">よくある質問と四国トーク</h2>
+        </div>
+
+        <div class="modern-accordion reveal-on-scroll">
+          <details open>
+            <summary>Q1. なぜフレームワークなしでサイトを構築したのですか？</summary>
+            <div class="accordion-body">
+              「ライブラリに頼らなくてもブラウザ標準だけでここまで表現できる」という基礎体力の証明です。<code>@layer</code>、<code>@starting-style</code>、<code>view-transition</code>、Custom Elements、WebGL2、Web Audio、Web Workerといった標準仕様を深く理解していれば、React/Vue等の現場でもフレームワークの内部挙動まで見通した最適解を出せます。
+            </div>
+          </details>
+          <details>
+            <summary>Q2. 四国の4県で一番好きなスポット・技術的インスピレーション源は？</summary>
+            <div class="accordion-body">
+              鳴門の渦潮の流体力学、高松の朝うどん屋の見事なスループット（1分あたり数十杯を完璧なキュー制御で捌くオペレーション！）、しまなみ海道の斜張橋の構造美、そして四万十川の澄んだストリーム処理感……4県すべてにエンジニアの心をくすぐるロマンがあります。
+            </div>
+          </details>
+          <details>
+            <summary>Q3. 得意な開発フェーズ・チームでの立ち回りは？</summary>
+            <div class="accordion-body">
+              0→1の技術選定・プロトタイピングから、既存システムのボトルネック特定・高速化、UIとバックエンドの架け橋となるアーキテクチャ設計まで幅広く対応します。ドキュメントや自動テストを整備し、チーム全体の開発体験を引き上げるのが得意です。
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <tanaka-pager></tanaka-pager>
+  <tanaka-footer></tanaka-footer>
+</body>
+</html>

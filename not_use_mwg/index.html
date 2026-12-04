@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="dark" data-dialect="std">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tanaka | Systems Engineer Portfolio — 第1番札所 Home</title>
+  <meta name="description" content="四国出身システムエンジニアTanakaのポートフォリオ。フレームワーク不使用、最新Web標準技術（WebGL2・Web Worker・Web Audio・CSS Houdini・View Transitions）のみで構築。">
+
+  <!-- Speculation Rules API: 次ページ候補をブラウザに先読みさせる -->
+  <script type="speculationrules">
+  {
+    "prefetch": [
+      { "urls": ["about.html", "skills.html", "projects.html", "lab.html"] }
+    ]
+  }
+  </script>
+
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <script src="js/core.js" defer></script>
+  <script src="js/visual-engine.js" defer></script>
+  <script src="js/audio-engine.js" defer></script>
+  <script src="js/pages/home-about-skills.js" defer></script>
+</head>
+<body>
+  <!-- 共通ヘッダー Web Component -->
+  <tanaka-header></tanaka-header>
+
+  <main class="main-content" style="padding-top:0;">
+    <!-- ヒーローセクション: WebGL2鳴門渦潮シェーダー背景 -->
+    <section class="hero-section" style="padding-top:6.5rem;">
+      <canvas id="hero-canvas" class="hero-bg-canvas" aria-label="鳴門の渦潮インスパイアードWebGL2ビジュアル"></canvas>
+
+      <div class="container hero-grid">
+        <div>
+          <div class="flex-wrap" style="margin-bottom:0.75rem;">
+            <span class="badge badge-cyan" style="background:var(--bg-elevated);">⛩️ 第1番・鳴門発心門 (Portal)</span>
+            <span id="render-backend-badge" class="badge badge-green" style="background:var(--bg-elevated);">⚡ Initializing Engine...</span>
+          </div>
+
+          <h1 class="hero-title">
+            <span class="split-text">Shikoku-Born,</span><br>
+            <span class="text-gradient split-text">Future-Compiled.</span>
+          </h1>
+
+          <p class="hero-lead"
+             data-dialect-shikoku="四国生まれのシステムエンジニア『Tanaka』のポートフォリオやき！フレームワークやら一切使わんと、純粋なHTML・CSS・JSの最新技術だけでゴリゴリに作り込んどるけん、ゆっくり触っていきまい！">
+            四国出身のシステムエンジニア <strong>Tanaka</strong> の個人ポートフォリオです。フレームワークや外部UIライブラリは一切使わず、<strong>100%バニラのHTML / CSS / JavaScript</strong> と最新のWeb標準技術（WebGL2・Web Worker・Web Audio・Scroll-Driven Animations・View Transitions）のみで設計・実装しています。
+          </p>
+
+          <div class="flex-wrap mt-3">
+            <a href="projects.html" class="btn btn-primary">
+              <span data-dialect-shikoku="作ったもんを見るけん">制作実績を見る</span> →
+            </a>
+            <a href="lab.html" class="btn btn-secondary">
+              <span data-dialect-shikoku="最新技術ラボで遊ぶ">Tech Lab 実験室へ</span> ⚡
+            </a>
+            <button type="button" id="udon-knead-btn" class="btn btn-amber">
+              🍜 讃岐うどんのコシを鍛える (0/5)
+            </button>
+          </div>
+
+          <div class="hero-stats">
+            <div class="stat-tile">
+              <span class="stat-value" data-count-to="10" data-suffix=" Pages">0</span>
+              <span class="stat-label">お遍路十ヶ所構成・完全バニラMPA</span>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-value" data-count-to="0" data-suffix=" KB">0 KB</span>
+              <span class="stat-label">外部ライブラリ/ビルド依存ゼロ</span>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-value" data-count-to="99" data-suffix=".99%">0%</span>
+              <span class="stat-label">瀬戸内・讃岐的バックエンド可用性</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 四国4県インタラクティブSVGマップ -->
+        <aside class="shikoku-map-card tilt-card float-anim" aria-label="四国4県インタラクティブマップ">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.6rem;">
+            <strong style="font-size:0.96rem;">🗺️ 四国4県 × Tanakaエンジニアリング</strong>
+            <span class="mono text-muted" style="font-size:0.74rem;">クリックで各県切替</span>
+          </div>
+
+          <!-- 四国4県をデフォルメしたサイバーベクターマップ -->
+          <svg class="shikoku-svg" viewBox="0 0 420 270" role="img" aria-label="香川・徳島・愛媛・高知の4県を選択できるマップ">
+            <defs>
+              <pattern id="grid-pat" width="20" height="20" patternUnits="userSpaceOnUse">
+                <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(148,163,184,0.14)" stroke-width="0.8"/>
+              </pattern>
+            </defs>
+            <rect width="420" height="270" rx="14" fill="url(#grid-pat)" pointer-events="none"/>
+
+            <!-- 瀬戸大橋・しまなみ海道モチーフの架橋ライン -->
+            <path d="M 105 55 Q 130 20 155 48" fill="none" stroke="#fb923c" stroke-width="2" stroke-dasharray="4 4" pointer-events="none"/>
+            <path d="M 248 45 Q 258 14 268 40" fill="none" stroke="#34d399" stroke-width="2" stroke-dasharray="4 4" pointer-events="none"/>
+            <path d="M 378 88 Q 398 72 405 55" fill="none" stroke="#22d3ee" stroke-width="2" stroke-dasharray="4 4" pointer-events="none"/>
+
+            <!-- 愛媛県（伊予） -->
+            <path class="pref-region pref-ehime" data-pref="ehime" tabindex="0" role="button" aria-label="愛媛県を選択"
+                  d="M 38 178 L 52 140 L 82 118 L 106 72 L 154 58 L 194 74 L 185 112 L 146 135 L 116 155 L 72 190 Z" />
+
+            <!-- 香川県（讃岐） -->
+            <path class="pref-region pref-kagawa" data-pref="kagawa" tabindex="0" role="button" aria-label="香川県を選択"
+                  d="M 196 72 L 222 50 L 285 45 L 315 62 L 296 86 L 240 88 L 192 86 Z" />
+
+            <!-- 徳島県（阿波） -->
+            <path class="pref-region pref-tokushima" data-pref="tokushima" tabindex="0" role="button" aria-label="徳島県を選択"
+                  d="M 240 90 L 316 64 L 368 78 L 382 104 L 348 134 L 355 158 L 304 148 L 266 136 L 236 116 Z" />
+
+            <!-- 高知県（土佐） -->
+            <path class="pref-region pref-kochi" data-pref="kochi" tabindex="0" role="button" aria-label="高知県を選択"
+                  d="M 74 192 L 118 156 L 148 136 L 186 114 L 235 117 L 266 137 L 304 149 L 354 159 L 332 194 L 282 184 L 228 188 L 178 200 L 122 226 L 84 226 Z" />
+
+            <!-- 県名ラベル -->
+            <g fill="currentColor" font-size="12" font-weight="700" pointer-events="none" text-anchor="middle">
+              <text x="122" y="114">愛媛・伊予</text>
+              <text x="258" y="71">香川・讃岐</text>
+              <text x="312" y="116">徳島・阿波</text>
+              <text x="206" y="160">高知・土佐</text>
+            </g>
+            <!-- 座標メモ -->
+            <text x="16" y="254" fill="#94a3b8" font-family="monospace" font-size="10">LAT 33.8°N / LON 133.5°E — SHIKOKU ISLAND VECTOR</text>
+          </svg>
+
+          <div id="pref-info-box" class="pref-info-box" aria-live="polite"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ハイライトセクション: 最新Web標準技術ショーケース -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header reveal-on-scroll">
+          <span class="section-kicker">// 01. VANILLA ARCHITECTURE HIGHLIGHTS</span>
+          <h2 class="section-title" data-dialect-shikoku="フレームワークなしでも、ここまで動くけん見てみまい">フレームワーク不使用でここまで実現する技術力</h2>
+          <p class="section-desc">
+            モダンブラウザが標準装備している強力なAPI群を直接オーケストレーション。このサイト自体が動く技術証明です。
+          </p>
+        </div>
+
+        <div class="grid-3">
+          <article class="card tilt-card reveal-on-scroll">
+            <span class="badge badge-cyan">Graphics & Shader</span>
+            <h3 style="margin-top:0.85rem;">WebGL2 GLSL 渦潮シェーダー</h3>
+            <p class="text-secondary mt-1" style="font-size:0.9rem;">
+              鳴門の渦潮を数式（極座標変換＋4オクターブFBMノイズ）でリアルタイム計算。GPU非対応環境では自動Canvas2D物理エンジンへフェイルセーフ切替。
+            </p>
+            <a href="lab.html" class="mono text-accent mt-2" style="display:inline-block; font-size:0.82rem;">→ Tech Labでパラメータ操作</a>
+          </article>
+
+          <article class="card tilt-card reveal-on-scroll">
+            <span class="badge badge-amber">Modern CSS Mastery</span>
+            <h3 style="margin-top:0.85rem;">@layer / @property / oklch()</h3>
+            <p class="text-secondary mt-1" style="font-size:0.9rem;">
+              <code>@view-transition</code>によるMPA間クロスフェード、<code>scroll()/view()</code>連動アニメーション、讃岐うどんの弾性を再現した<code>linear()</code>曲線。
+            </p>
+            <a href="skills.html" class="mono text-accent mt-2" style="display:inline-block; font-size:0.82rem;">→ 技術スタック詳細へ</a>
+          </article>
+
+          <article class="card tilt-card reveal-on-scroll">
+            <span class="badge badge-green">Concurrency & Audio</span>
+            <h3 style="margin-top:0.85rem;">Web Worker & Web Audio DSP</h3>
+            <p class="text-secondary mt-1" style="font-size:0.9rem;">
+              Blob Workerによる並列素数ベンチマークと、音声ファイルゼロで鳴らす瀬戸内の波音＆和音階「お琴」シンセサイザーを標準APIのみで実装。
+            </p>
+            <a href="playground.html" class="mono text-accent mt-2" style="display:inline-block; font-size:0.82rem;">→ Playgroundで音を鳴らす</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 四国十ヶ所お遍路ポータル案内 -->
+    <section class="section" style="padding-top:1rem;">
+      <div class="container">
+        <div class="card conic-glow-border reveal-on-scroll">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1.5rem;">
+            <div>
+              <span class="badge badge-crimson">⛩️ サイト内ミニゲーム：四国十ヶ所巡り</span>
+              <h2 class="mt-1" style="font-size:1.55rem;" data-dialect-shikoku="全10ページ回って、デジタル御朱印ばあ集めていかん？">
+                全10ページを巡礼してデジタル結願証をコンプリートしよう
+              </h2>
+              <p class="text-secondary mt-1" style="max-width:62ch; font-size:0.92rem;">
+                このサイトは全10ページが「第1番〜第10番札所」になっています。各ページを開くたびにヘッダーのお遍路スタンプが自動で押され、10ヶ所すべて巡ると第10番札所（Contact）であなた専用のPNG結願証明書を発行できます！
+              </p>
+            </div>
+            <div class="flex-wrap">
+              <button type="button" onclick="window.TanakaApp.openOhenroModal()" class="btn btn-primary">
+                納経帳を開く
+              </button>
+              <a href="terminal.html" class="btn btn-secondary">
+                CLI端末で操作する ⌘
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <tanaka-pager></tanaka-pager>
+  <tanaka-footer></tanaka-footer>
+</body>
+</html>

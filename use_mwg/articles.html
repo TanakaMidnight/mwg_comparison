@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      document.querySelector('meta[name="color-scheme"]').content =
+        localStorage.getItem('color-scheme') ?? 'light dark';
+    } catch {}
+  </script>
+
+  <title>技術記事・登壇ログ | TANAKA ポートフォリオ</title>
+  <meta name="description" content="Tanakaの技術記事、カンファレンス登壇記録、および検索対応アコーディオン（details + hidden=until-found）アーカイブ。">
+
+  <link rel="stylesheet" href="css/layers.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/animations.css">
+
+  <link rel="expect" href="#hero" blocking="render">
+  <script async blocking="render" src="js/transition-setup.js"></script>
+
+  <script type="module" src="js/core.js"></script>
+  <script type="module" src="js/components.js"></script>
+  <script type="module" src="js/scroll-fallback.js"></script>
+
+  <script type="speculationrules">
+    {
+      "prefetch": [{ "tag": "tanaka-prefetch", "where": { "href_matches": "/*" }, "eagerness": "eager" }],
+      "prerender": [{
+        "tag": "tanaka-prerender",
+        "where": { "and": [{ "href_matches": "/*" }, { "not": { "selector_matches": ".do-not-prerender" } }] },
+        "eagerness": "moderate"
+      }]
+    }
+  </script>
+</head>
+<body>
+  <div id="scroll-progress" aria-hidden="true"></div>
+  <a class="skip-link visually-hidden" href="#main-heading">メインコンテンツへ移動</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="index.html">
+        <svg class="logo-mark" aria-hidden="true" viewBox="0 0 40 40" fill="none">
+          <rect x="3" y="3" width="34" height="34" rx="10" stroke="currentColor" stroke-width="2.2" />
+          <path d="M11 13h18M20 13v16" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" />
+          <circle cx="20" cy="24" r="7" stroke="var(--seto-cyan)" stroke-width="1.8" stroke-dasharray="4 3" />
+          <circle cx="20" cy="8" r="2.2" fill="var(--yuzu-amber)" />
+        </svg>
+        <span>TANAKA</span>
+        <span class="logo-origin">SHIKOKU</span>
+      </a>
+
+      <nav class="site-nav" aria-label="プライマリ">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">
+          <span>メニュー</span>
+        </button>
+
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a class="nav-link" href="index.html">ホーム</a></li>
+          <li><a class="nav-link" href="about.html">プロフィール</a></li>
+          <li class="nav-dropdown">
+            <button class="dropdown-trigger" type="button" aria-expanded="false" aria-controls="menu-projects" popovertarget="menu-projects">実績・設計</button>
+            <ul id="menu-projects" class="dropdown-list">
+              <li><a class="nav-link" href="projects.html">プロジェクト一覧</a></li>
+              <li><a class="nav-link" href="project-setouchi.html">Case 01: Setouchi Mesh</a></li>
+              <li><a class="nav-link" href="project-uzushio.html">Case 02: Uzushio Stream</a></li>
+            </ul>
+          </li>
+          <li><a class="nav-link" href="skills.html">技術スタック</a></li>
+          <li class="nav-dropdown">
+            <button class="dropdown-trigger" type="button" data-current-branch="true" aria-expanded="false" aria-controls="menu-explore" popovertarget="menu-explore">四国・実験室</button>
+            <ul id="menu-explore" class="dropdown-list">
+              <li><a class="nav-link" href="lab.html">Web先端ラボ (Lab)</a></li>
+              <li><a class="nav-link" href="shikoku.html">四国スピリット＆お遍路</a></li>
+              <li><a class="nav-link" href="articles.html" aria-current="page">技術記事・登壇ログ</a></li>
+            </ul>
+          </li>
+          <li><a class="nav-link" href="contact.html">お問い合わせ</a></li>
+        </ul>
+
+        <div class="header-actions">
+          <button type="button" class="icon-btn" style="--icon-start: var(--icon-command);" commandfor="command-palette-dialog" command="show-modal">
+            ⌘K <span class="palette-label">パレット</span><span class="visually-hidden">・テーマ設定を開く</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section id="hero" class="hero-shell section">
+      <div class="container" style="display:grid;gap:var(--space-4);">
+        <span class="eyebrow">09番札所 // ARTICLES, TALKS &amp; SEARCHABLE ARCHIVE</span>
+        <h1 id="main-heading" tabindex="-1">技術記事・登壇ログ</h1>
+        <p class="prose" style="color:var(--ink-muted);font-size:var(--text-lg);">
+          分散システム・eBPF・バニラWeb標準の実践知。
+          <code>&lt;search&gt;</code> ランドマークによる絞り込みに加え、折り畳まれた技術メモもブラウザの「ページ内検索 (Ctrl+F)」から直接ヒットします。
+        </p>
+
+        <search class="card" style="max-inline-size:38rem;">
+          <form action="articles.html" method="GET" class="field">
+            <label for="article-search-input">記事・登壇タイトルまたはキーワードで絞り込み</label>
+            <span id="article-search-hint" class="hint">例: eBPF, View Transition, 四国, Rust, Anchor</span>
+            <input
+              id="article-search-input"
+              type="search"
+              name="q"
+              aria-describedby="article-search-hint"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+            >
+          </form>
+          <p id="article-search-status" role="status" class="visually-hidden"></p>
+        </search>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container" style="display:grid;gap:var(--space-5);">
+        <div id="articles-list" class="bento-grid">
+          <article class="card article-card reveal-card" style="display:grid;gap:var(--space-3);align-content:start;">
+            <span class="tag tag-shikoku" style="justify-self:start;">2026.10 // 登壇（高知・四国カンファレンス）</span>
+            <h2>フレームワークを捨てて気づいた、ブラウザ標準APIの現在地</h2>
+            <p style="color:var(--ink-muted);font-size:var(--text-sm);">
+              Cross-Document View Transitions、Anchor Positioning、Invoker Commandsの組み合わせだけで大規模UIを構築する実践論。
+            </p>
+            <button type="button" class="btn" commandfor="dlg-article-1" command="show-modal">抜粋エッセイを読む</button>
+          </article>
+
+          <article class="card article-card reveal-card" style="display:grid;gap:var(--space-3);align-content:start;">
+            <span class="tag" style="justify-self:start;">2026.05 // 技術論文解説</span>
+            <h2>eBPF XDP と QUIC で離島回線の瞬断を無効化する</h2>
+            <p style="color:var(--ink-muted);font-size:var(--text-sm);">
+              瀬戸内海の海上テストベッドで計測した0-RTT再接続の挙動と、CRDT同期の帯域最適化手法。
+            </p>
+            <button type="button" class="btn" commandfor="dlg-article-2" command="show-modal">抜粋エッセイを読む</button>
+          </article>
+
+          <article class="card article-card reveal-card" style="display:grid;gap:var(--space-3);align-content:start;">
+            <span class="tag tag-shikoku" style="justify-self:start;">2025.11 // エッセイ（香川・高松）</span>
+            <h2>讃岐うどんの「コシ」に学ぶバックプレッシャー設計</h2>
+            <p style="color:var(--ink-muted);font-size:var(--text-sm);">
+              ただ硬いだけのシステムは高負荷で折れる。しなやかに受け流して形を保つSPSCキューの制御則。
+            </p>
+            <a class="btn" href="project-uzushio.html">関連ケーススタディを見る</a>
+          </article>
+        </div>
+
+        <!-- ネイティブ <details> アコーディオン (::details-content + ページ内検索対応) -->
+        <div class="card" style="display:grid;gap:var(--space-4);">
+          <div class="accordion-toolbar">
+            <h2 id="talk-faq-heading">登壇Q&amp;A・補足メモ（ページ内検索対応）</h2>
+            <button type="button" class="btn" commandfor="talk-accordion" command="--toggle-all" aria-expanded="false">
+              <span class="label-expand">すべて展開</span>
+              <span class="label-collapse">すべて閉じる</span>
+            </button>
+          </div>
+
+          <section id="talk-accordion" class="accordion" aria-labelledby="talk-faq-heading">
+            <details>
+              <summary>Q. なぜReactやTailwindを使わず、バニラHTML/CSS/JSでポートフォリオを書いたのか？</summary>
+              <div class="accordion-body">
+                <p>
+                  ビルドパイプラインや巨大バンドルに隠れがちな「ブラウザ本体の基礎体力」を示すためです。<code>@layer</code>、<code>@property</code>、<code>light-dark()</code>、<code>popover</code>、<code>&lt;dialog&gt;</code>、<code>view-transition</code> が揃った現代では、小中規模のアプリは依存ゼロでも驚くほど滑らかかつ堅牢に構築できます。
+                </p>
+              </div>
+            </details>
+            <details>
+              <summary>Q. 四国在住（または四国出身拠点）でリモート開発に支障はありませんか？</summary>
+              <div class="accordion-body">
+                <p>
+                  高松・松山・徳島・高知いずれも光回線と空路・陸路のアクセスが良好です。非同期ドキュメント文化（ADR中心）とWeb会議の併用により、東京や海外チームとも遅延なく協働しています。
+                </p>
+              </div>
+            </details>
+            <details>
+              <summary>Q. 外部登壇や技術顧問の依頼は受け付けていますか？</summary>
+              <div class="accordion-body">
+                <p>
+                  はい、分散アーキテクチャレビュー、低遅延化、Webフロントエンドの脱レガシー／高速化（INP/LCP改善）のご相談を随時お受けしています。<a href="contact.html">お問い合わせページ</a>よりご連絡ください。
+                </p>
+              </div>
+            </details>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="dlg-article-1" class="app-dialog" closedby="any" aria-labelledby="art1-title">
+    <div class="dialog-surface">
+      <div class="dialog-header">
+        <h1 id="art1-title">フレームワークを捨てて気づいた、ブラウザ標準APIの現在地</h1>
+        <button type="button" class="icon-btn" commandfor="dlg-article-1" command="close">✕ 閉じる</button>
+      </div>
+      <div class="prose" style="color:var(--ink-muted);display:grid;gap:var(--space-3);">
+        <p>
+          かつてSPAフレームワークが必要だった理由の大半——モーダルのフォーカストラップ、ルーティング時の画面遷移アニメーション、スクロール連動演出、ポップオーバーの重なり順制御——は、今やHTMLとCSSの標準仕様としてブラウザネイティブに実装されました。
+        </p>
+        <p>
+          本セッションでは四国カンファレンス（高知会場）にて、<code>@view-transition</code> と <code>&lt;link rel="expect" blocking="render"&gt;</code>、さらに <code>Speculation Rules API</code> を組み合わせて、MPAのままSPA以上の体感速度と100点のアクセシビリティを達成する手法を実演しました。
+        </p>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-article-2" class="app-dialog" closedby="any" aria-labelledby="art2-title">
+    <div class="dialog-surface">
+      <div class="dialog-header">
+        <h1 id="art2-title">eBPF XDP と QUIC で離島回線の瞬断を無効化する</h1>
+        <button type="button" class="icon-btn" commandfor="dlg-article-2" command="close">✕ 閉じる</button>
+      </div>
+      <div class="prose" style="color:var(--ink-muted);display:grid;gap:var(--space-3);">
+        <p>
+          瀬戸内海の離島航路では、島影に入る瞬間のセルラー回線切替（LTE⇄衛星/Wi-Fi）によりTCPコネクションが頻繁に切れます。QUICのConnection Migrationとアプリケーション層のCRDTキャッシュを連携させることで、ユーザー体感上の通信断絶をゼロへ近づける設計論を解説しました。
+        </p>
+      </div>
+    </div>
+  </dialog>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-meta" style="margin-block-start:0;padding-block-start:0;border:0;">
+        <span>© 2026 Tanaka // 09番札所 Articles.</span>
+        <div style="display:flex;gap:var(--space-3);flex-wrap:wrap;">
+          <a href="shikoku.html">← 四国スピリット＆お遍路</a>
+          <a href="contact.html">次へ：お問い合わせ →</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
